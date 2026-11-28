@@ -7,7 +7,7 @@ await mkdir(out, {recursive:true});
 const browser = await chromium.launch({channel:'chrome'});
 const checks = [];
 const sizes = [[320,568],[375,812],[390,844],[430,932]];
-const routes = ['/', '/research/', '/publications/', '/engineering/', '/experience/', '/cv/', '/what_is_beales_sacculi.html'];
+const routes = ['/', '/research/', '/publications/', '/engineering/', '/experience/', '/cv/', '/what_is_beales_sacculi.html', '/CMVInfection.html'];
 try {
   for (const [width,height] of sizes) {
     const context = await browser.newContext({viewport:{width,height}, deviceScaleFactor:2, isMobile:true,
@@ -38,10 +38,22 @@ try {
     await menu.getByRole('link',{name:'Contact',exact:true}).tap();
     assert.equal(new URL(page.url()).hash, '#contact');
     assert.equal(await menu.evaluate(element => element.open), false);
+    for (const [route, ids] of [
+      ['/research/', ['bile-duct-oct', 'edge-imaging', 'edge-inference']],
+      ['/engineering/', ['fugaz', 'wearable-sensor', 'adaptive-toothbrush']],
+    ]) {
+      for (const id of ids) {
+        await page.goto(origin + route + '#' + id);
+        await page.evaluate(() => document.fonts.ready);
+        const header = await page.locator('.site-header').boundingBox();
+        const project = page.locator('#' + id);
+        const title = await project.getByRole('heading', {level:2}).boundingBox();
+        const evidence = await project.locator('.case-first-link a').boundingBox();
+        assert.ok(title.y > header.height, id + ': sticky header must leave the title visible.');
+        assert.ok(evidence.y + evidence.height <= height, id + ': evidence link must fit in the first viewport.');
+      }
+    }
     await page.goto(origin + '/research/#bile-duct-oct');
-    const header = await page.locator('.site-header').boundingBox();
-    const target = await page.locator('#bile-duct-oct').boundingBox();
-    assert.ok(target.y > header.height, 'Sticky header must leave the case heading visible.');
     if (width === 375 || width === 390) {
       await page.screenshot({path:out + '/research-' + width + '.png', fullPage:true, scale:'css'});
       await page.goto(origin + '/');

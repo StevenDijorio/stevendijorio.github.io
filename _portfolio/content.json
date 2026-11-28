@@ -1,12 +1,12 @@
 {
   "person": {
     "name": "Steven Di Jorio",
-    "identity": "Biomedical engineering student and undergraduate researcher",
+    "identity": "Biomedical engineering student",
     "institution": "University of Oklahoma",
     "degree": "B.S. in Biomedical Engineering",
     "minor": "Chemistry minor",
     "graduation": "Expected May 2027",
-    "intro": "I study optical imaging for liver transplant assessment and how machine learning and analog circuits could work on resource-constrained devices.",
+    "intro": "I build and test analog circuits, analyze biomedical images, and measure how machine-learning models perform on a CPU.",
     "contact_profile": "LinkedIn",
     "profiles": [
       {
@@ -59,6 +59,11 @@
         "camp"
       ],
       "methods": "Python, MATLAB, TensorFlow Lite, ImageJ, REDCap, NGSpice, COMSOL, PCB assembly, oscilloscope and function-generator bench testing, CAD prototyping, and Arduino data acquisition."
+    },
+    "resume": {
+      "path": "/assets/pdfs/steven-di-jorio-engineering-resume.pdf",
+      "updated": "November 2026",
+      "modified": "2026-11-28"
     }
   },
   "research": [
@@ -66,7 +71,7 @@
       "id": "bile-duct-oct",
       "title": "Optical imaging for liver transplantation",
       "affiliation": "Tang Biophotonic Imaging Lab · CURE Fellowship",
-      "summary": "Can high-resolution optical imaging help characterize bile duct tissue before liver transplantation?",
+      "summary": "I processed and annotated optical coherence tomography scans and flagged ambiguous tissue boundaries for review.",
       "context": "Bile duct injury can complicate liver transplantation. Optical coherence tomography (OCT) captures cross-sectional images of tissue, giving the research team a way to study microstructural changes before comparing them with reference methods.",
       "contribution": "I processed donor bile duct OCT scans, annotated tissue boundaries, and extracted image features. I standardized acquisition metadata, compared adjacent scans, and flagged ambiguous boundaries for review.",
       "methods": [
@@ -79,93 +84,103 @@
       "limit": "The study evaluated tissue ex vivo. A transplant viability decision rule would require prospective clinical validation.",
       "links": [
         {
-          "label": "END2CANCER abstract",
+          "label": "END2CANCER abstract, p. 135 (PDF, 30.5 MB)",
           "url": "https://www.ouhealth.com/documents/2025-END2Cancer-Program-Book.pdf#page=135"
         },
         {
-          "label": "University of Oklahoma feature",
-          "url": "https://ou.edu/news/articles/2025/october/undergrad-research-program-nih-grant"
+          "label": "OU UReCA poster summary, p. 12 (PDF, 14.7 MB)",
+          "url": "https://www.ou.edu/content/dam/ureca/docs/2025%20UReCA%20Showcase%20Booklet%20.pdf#page=12"
         },
         {
           "label": "Interactive peribiliary gland review",
           "url": "/what_is_beales_sacculi.html"
+        },
+        {
+          "label": "University of Oklahoma feature",
+          "url": "https://ou.edu/news/articles/2025/october/undergrad-research-program-nih-grant"
         }
-      ]
+      ],
+      "card_result": "Our team compared findings from 20 donor bile ducts ex vivo with confocal microscopy and histology."
     },
     {
       "id": "edge-imaging",
       "title": "Model quantization for portable imaging",
       "affiliation": "INQUIRE Lab · Provost’s Summer UReCA Fellowship",
-      "summary": "How does model compression change the trade-off between accuracy, inference time, and file size on a CPU?",
-      "context": "For resource-constrained imaging systems, a smaller model can be attractive. Image classification on a held-out public microscopy dataset provided a controlled setting to measure how compression affected the full set of deployment metrics.",
-      "contribution": "I built a reusable Python preprocessing pipeline for public NIH/NLM malaria cell images and benchmarked two TensorFlow Lite classifier variants. I held the split fixed, checked for file-path overlap, and used confusion matrices to examine errors.",
+      "summary": "I built a Python preprocessing pipeline and benchmarked two TensorFlow Lite classifiers on the same held-out images.",
+      "context": "I used a fixed, class-stratified split of the public NIH/NLM malaria cell-image dataset, checked for file-path overlap, and reviewed classification errors with confusion matrices.",
+      "contribution": "I built a reusable Python preprocessing pipeline, evaluated both TensorFlow Lite models on the held-out set, and timed both variants under the same runtime conditions.",
       "methods": [
         "Python",
         "TensorFlow Lite",
         "Class-stratified splits",
         "Single-thread CPU benchmarking"
       ],
-      "outcome": "I prepared the 2026 UReCA fellowship poster on quantization for portable biomedical imaging. The benchmark measured classification accuracy, model footprint, and inference time under matched conditions.",
-      "limit": "This was a dataset and CPU benchmark. Deployment latency, power use, and clinical performance would require additional testing.",
+      "outcome": "Quantization reduced model size by 72.35%. Mean CPU inference time rose from 2.84 to 3.56 ms per image.",
+      "limit": "This was a software-only benchmark in one CPU environment. Embedded hardware latency, power use, and clinical performance require separate evaluation.",
       "links": [],
-      "workflow": {
-        "title": "How the benchmark controls the comparison",
-        "steps": [
+      "card_result": "Quantization reduced model size by 72.35%. Mean CPU inference time rose from 2.84 to 3.56 ms per image.",
+      "result_table": {
+        "caption": "TensorFlow Lite comparison on one Colab CPU thread",
+        "columns": [
+          "Model",
+          "Accuracy",
+          "Size (KiB)",
+          "Mean ms/image"
+        ],
+        "rows": [
           [
-            "Fix the inputs",
-            "Use the same held-out microscopy images for both models."
+            "Float32",
+            "95.25%",
+            "385.1",
+            "2.843"
           ],
           [
-            "Run both models",
-            "Benchmark the full-precision and quantized variants on one CPU thread."
-          ],
-          [
-            "Compare trade-offs",
-            "Check accuracy, model size, and inference time together."
+            "Quantized",
+            "95.32%",
+            "106.5",
+            "3.563"
           ]
         ],
-        "caption": "Holding inputs and runtime conditions steady makes the two TensorFlow Lite variants directly comparable."
-      }
+        "note": "Accuracy used 2,758 held-out images. Mean inference time used 2,733 measurements per variant after 25 warm-up runs."
+      },
+      "evidence_label": "Benchmark results"
     },
     {
       "id": "edge-inference",
       "title": "Controlled evaluation of edge inference",
       "affiliation": "INQUIRE Lab · Undergraduate research",
-      "summary": "How can matched baselines and realistic evaluation splits isolate where a model architecture helps?",
+      "summary": "I led a spoken-action evaluation with matched baselines and contributed to a separate ECG inference study.",
       "context": "When evaluating spiking architectures, preprocessing choices and differences in decision rules can obscure which component affects performance. An ECG experiment poses a related challenge because samples from the same patient can be correlated.",
-      "contribution": "I led the design and evaluation of a spoken-action benchmark with matched controls, applying calibration, risk–coverage analysis, and paired resampling. I also contributed to ECG edge-inference research using patient-grouped recordings and simulated inference deadlines.",
+      "contribution": "I led the spoken-action benchmark design and evaluation, using matched baselines, calibration, risk–coverage analysis, and paired resampling.",
       "methods": [
         "Matched baselines",
         "Calibration",
         "Paired resampling",
         "Patient-grouped evaluation"
       ],
-      "outcome": "The spoken-action and ECG work are research projects. My published IEEE coauthorship is a separate comparative study of neuromorphic hardware for edge intelligence.",
+      "outcome": "On SLURP, logistic regression on recognized words had lower selective risk than the evaluated spiking approach.",
       "limit": "These evaluations address specific datasets and timing assumptions. Performance in prospective or hardware-in-the-loop settings requires separate evaluation.",
       "links": [
+        {
+          "label": "Study code, predictions and result tables",
+          "url": "https://github.com/AbielBerhanu/When-Does-a-Spiking-Decision-Core-Help"
+        },
         {
           "label": "Published IEEE proceedings paper",
           "url": "/publications/#neuromorphic-hardware"
         }
       ],
-      "workflow": {
-        "title": "How the spoken-action evaluation isolates the model",
-        "steps": [
-          [
-            "Match the baselines",
-            "Compare models under the same evaluation setup."
-          ],
-          [
-            "Calibrate confidence",
-            "Check which predictions remain when the decision threshold changes."
-          ],
-          [
-            "Resample pairs",
-            "Assess variation using paired comparisons."
-          ]
-        ],
-        "caption": "The workflow separates the model comparison from decisions about confidence and coverage."
-      }
+      "card_result": "On SLURP, logistic regression on recognized words had lower selective risk than the evaluated spiking approach.",
+      "related": [
+        {
+          "title": "ECG edge inference",
+          "description": "I contributed to an evaluation with patient-grouped ECG recordings and simulated inference deadlines."
+        },
+        {
+          "title": "IEEE proceedings",
+          "description": "I coauthored a separate comparative study of neuromorphic hardware for edge intelligence."
+        }
+      ]
     }
   ],
   "engineering": [
@@ -173,8 +188,8 @@
       "id": "fugaz",
       "title": "Analog spiking-neuron hardware",
       "affiliation": "INQUIRE Lab · ART InTRO Fellowship",
-      "summary": "Design, simulation, and bench testing of a Zener-clamped analog spiking-neuron circuit.",
-      "context": "Analog spiking circuits offer a hardware path for event-based computation. My work on the FUGAZ circuit studied how measured firing behavior compares with simulation and supported a fellowship proposal for low-power neuroprosthetic applications.",
+      "summary": "I designed and assembled a Zener-clamped analog spiking-neuron board.",
+      "context": "The comparison examined the firing behavior of a research circuit for event-driven computation.",
       "contribution": "I designed and assembled the circuit board, bench-tested it with an oscilloscope and function generator, and compared the measured waveforms with NGSpice and COMSOL simulations. I analyzed spike trains in Python and MATLAB.",
       "methods": [
         "Analog circuit design",
@@ -183,7 +198,7 @@
         "NGSpice",
         "COMSOL"
       ],
-      "outcome": "I used bench and simulation comparisons to evaluate the prototype and developed an ART InTRO proposal to adapt the design for low-power neuroprosthetics.",
+      "outcome": "I compared the board’s measured firing behavior with simulation. The ART InTRO Fellowship supports a proposal to adapt the design for low-power neuroprosthetics.",
       "limit": "The circuit is research hardware. The proposed application would require device-level testing and validation.",
       "links": [
         {
@@ -192,29 +207,31 @@
         }
       ],
       "workflow": {
-        "title": "From circuit design to bench evaluation",
+        "title": "Bench test setup",
+        "caption": "The measurement and simulation paths used to evaluate the prototype.",
         "steps": [
           [
-            "Assemble the circuit",
-            "Build the analog spiking-neuron board."
+            "Stimulus",
+            "Drove the assembled board with a function generator."
           ],
           [
-            "Capture its response",
-            "Drive the circuit with a function generator and record waveforms on an oscilloscope."
+            "Measurement",
+            "Captured the output waveform on an oscilloscope."
           ],
           [
-            "Compare with simulation",
-            "Review measured spike trains against NGSpice and COMSOL simulations."
+            "Comparison",
+            "Analyzed spike trains in Python and MATLAB and compared the waveforms with NGSpice and COMSOL simulations."
           ]
-        ],
-        "caption": "The comparison was performed on research hardware in the lab."
-      }
+        ]
+      },
+      "card_result": "I measured firing behavior on the bench and compared the waveforms with NGSpice and COMSOL simulations.",
+      "evidence_label": "Bench test setup"
     },
     {
       "id": "wearable-sensor",
       "title": "Wearable stretch-sensor prototype",
       "affiliation": "University of Oklahoma · Biomedical instrumentation",
-      "summary": "A wearable sensing prototype for exploring limb circumference monitoring in lymphedema.",
+      "summary": "I built the team’s Wheatstone bridge and used Arduino Uno voltage readings to investigate bridge imbalance.",
       "context": "The team explored using a stretch sensor to detect changes in circumference, which required conditioning a small resistance change for readout on a microcontroller.",
       "contribution": "I built the team’s Wheatstone-bridge sensor circuit and used Arduino Uno serial voltage readings to troubleshoot bridge imbalance.",
       "methods": [
@@ -225,15 +242,35 @@
       ],
       "outcome": "Serial readouts provided a way to inspect the electrical response and investigate imbalance as the team developed the prototype.",
       "limit": "The work was a course prototype. Sensor calibration and clinical measurement accuracy would require further validation.",
-      "links": []
+      "links": [],
+      "card_result": "The course prototype demonstrated a sensor readout. Calibration remains open.",
+      "evidence_label": "Signal path and breadboard",
+      "workflow": {
+        "title": "Signal path",
+        "caption": "The stretch sensor changes resistance as it extends.",
+        "steps": [
+          [
+            "Stretch sensor",
+            "Mechanical input changes the sensor resistance."
+          ],
+          [
+            "Wheatstone bridge",
+            "Converts the resistance change into a voltage difference."
+          ],
+          [
+            "Arduino Uno",
+            "Serial voltage readings helped investigate imbalance in the bridge output."
+          ]
+        ]
+      }
     },
     {
       "id": "adaptive-toothbrush",
       "title": "Adaptive toothbrush holder",
       "affiliation": "University of Oklahoma · Senior design",
-      "summary": "Requirements, concept selection, and prototype fit checks for an assistive oral-care device.",
+      "summary": "I documented requirements and compared three designs for an assistive toothbrush holder.",
       "context": "The capstone team explored an adaptive toothbrush holder, with design decisions shaped by fit, adjustability, and ease of use.",
-      "contribution": "I documented requirements, compared three concepts with a weighted decision matrix, and used fit checks to inform a crown-strap revision. I applied standards knowledge while reviewing design choices.",
+      "contribution": "I documented requirements, compared three concepts with a weighted decision matrix, and used fit checks to inform a crown-strap revision.",
       "methods": [
         "Requirements",
         "Concept selection",
@@ -241,9 +278,29 @@
         "Physical prototyping",
         "Fit checks"
       ],
-      "outcome": "The team iterated the prototype following fit checks. The revised strap addressed an issue identified during that process.",
+      "outcome": "The team revised the head strap after checking prototype fit. The revision introduced a crown strap.",
       "limit": "Fit checks informed development. Formal device verification, compliance testing, and user validation would be separate steps.",
-      "links": []
+      "links": [],
+      "card_result": "Prototype fit checks informed a team revision to the head strap.",
+      "evidence_label": "Design decision and fit checks",
+      "workflow": {
+        "title": "Design decision and fit checks",
+        "caption": "The team used both concept screening and prototype observations.",
+        "steps": [
+          [
+            "Requirements",
+            "Considered fit, adjustability, and ease of use."
+          ],
+          [
+            "Concept selection",
+            "Compared three concepts with a weighted matrix."
+          ],
+          [
+            "Prototype iteration",
+            "Used fit checks to inform a crown-strap revision."
+          ]
+        ]
+      }
     }
   ],
   "publications": [
@@ -306,7 +363,7 @@
       "details": "December 2025 · program p. 135",
       "links": [
         {
-          "label": "Official conference program (PDF)",
+          "label": "END2CANCER abstract, p. 135 (PDF, 30.5 MB)",
           "url": "https://www.ouhealth.com/documents/2025-END2Cancer-Program-Book.pdf#page=135"
         }
       ]
@@ -341,8 +398,8 @@
       "details": "October 2025",
       "links": [
         {
-          "label": "UReCA showcase booklet (PDF)",
-          "url": "https://www.ou.edu/content/dam/ureca/docs/2025%20UReCA%20Showcase%20Booklet%20.pdf"
+          "label": "OU UReCA poster summary, p. 12 (PDF, 14.7 MB)",
+          "url": "https://www.ou.edu/content/dam/ureca/docs/2025%20UReCA%20Showcase%20Booklet%20.pdf#page=12"
         }
       ]
     },
@@ -354,7 +411,12 @@
       "venue": "Provost’s Summer UReCA Fellowship, University of Oklahoma",
       "date": "2026",
       "details": "2026 · fellowship poster",
-      "links": []
+      "links": [
+        {
+          "label": "Project and benchmark results",
+          "url": "/research/#edge-imaging-results"
+        }
+      ]
     }
   ],
   "experience": [
@@ -506,16 +568,16 @@
     }
   ],
   "featured": {
-    "research": [
-      "bile-duct-oct",
-      "edge-imaging",
-      "edge-inference"
-    ],
-    "engineering": [
+    "publication": "neuromorphic-hardware",
+    "projects": [
       "fugaz",
-      "wearable-sensor",
-      "adaptive-toothbrush"
+      "edge-imaging",
+      "bile-duct-oct"
     ],
-    "publication": "neuromorphic-hardware"
+    "more_projects": [
+      "wearable-sensor",
+      "adaptive-toothbrush",
+      "edge-inference"
+    ]
   }
 }

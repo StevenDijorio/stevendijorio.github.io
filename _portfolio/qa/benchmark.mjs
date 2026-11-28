@@ -8,11 +8,11 @@ await mkdir(out + '/audits', {recursive:true});
 const browser = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
 const pages = stage === 'before'
   ? ['/', '/what_is_beales_sacculi.html', '/infographic.html']
-  : ['/', '/research/', '/publications/', '/engineering/', '/experience/', '/cv/', '/what_is_beales_sacculi.html', '/infographic.html', '/CMVInfection.html', '/criticalresilienceunit.html', '/IRI.html', '/allograftrejection.html', '/NASFormation.html', '/DiagnosticSummary.html', '/brawl.stars.html'];
+  : ['/', '/research/', '/publications/', '/engineering/', '/experience/', '/cv/', '/what_is_beales_sacculi.html', '/infographic.html', '/CMVInfection.html', '/criticalresilienceunit.html', '/IRI.html', '/allograftrejection.html', '/NASFormation.html', '/DiagnosticSummary.html', '/brawl.stars.html', '/cystic_dilation_review/'];
 const results = {stage, origin, browser: browser.version(), viewports: [], accessibility: []};
 try {
-  for (const width of [375, 768, 1440, 1920]) {
-    const context = await browser.newContext({viewport: {width, height: width === 375 ? 812 : 900}, reducedMotion: 'reduce'});
+  for (const width of [320, 375, 390, 768, 1440, 1920]) {
+    const context = await browser.newContext({viewport: {width, height: ({320: 640, 375: 812, 390: 844})[width] ?? 900}, reducedMotion: 'reduce'});
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     for (const path of pages) {
@@ -20,6 +20,9 @@ try {
       const collect = err => errors.push(err.message);
       page.on('pageerror', collect);
       const response = await page.goto(origin + path, {waitUntil: 'load', timeout: 40000});
+      if (path === '/cystic_dilation_review/') {
+        await page.waitForURL(origin + '/what_is_beales_sacculi.html');
+      }
       await page.evaluate(() => document.fonts.ready);
       if (path === '/') {
         await page.locator('h1').first().waitFor();
@@ -36,8 +39,8 @@ try {
       });
       results.viewports.push({path, width, status: response.status(), ...layout, errors});
       page.off('pageerror', collect);
-      if (path === '/' && [375, 1440].includes(width)) {
-        const name = width === 375 ? 'mobile' : 'desktop';
+      if (path === '/' && [390, 1440].includes(width)) {
+        const name = width === 390 ? 'mobile' : 'desktop';
         await page.screenshot({path: out + '/screenshots/' + stage + '-' + name + '.png', animations: 'disabled'});
         if (width === 1440) {
           await page.screenshot({path: out + '/screenshots/' + stage + '-desktop-full.png', fullPage: true, animations: 'disabled'});
@@ -57,4 +60,15 @@ try {
 } finally {
   await browser.close();
   await writeFile(out + '/audits/' + stage + '-browser.json', JSON.stringify(results, null, 2));
+}
+
+if (stage === 'after') {
+  const failures = results.viewports.filter(row =>
+    row.status !== 200 || row.scrollWidth > row.innerWidth || row.errors.length || row.images.some(image => !image.loaded)
+  );
+  const violations = results.accessibility.filter(row => row.violations.length);
+  if (failures.length || violations.length) {
+    console.error(JSON.stringify({failures, violations}, null, 2));
+    process.exitCode = 1;
+  }
 }

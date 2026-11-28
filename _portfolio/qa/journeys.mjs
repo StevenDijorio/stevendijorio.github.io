@@ -71,14 +71,14 @@ try {
     await check('Professional identity', 0, async () => {
       await open(page);
       await visible(heading(page, 'Steven Di Jorio'));
-      await visible(page.getByText('Biomedical engineering student and undergraduate researcher', {exact:true}));
+      await visible(page.getByText('B.S. in Biomedical Engineering · Expected May 2027', {exact:true}));
       const hero = await heading(page, 'Steven Di Jorio').boundingBox();
       assert.ok(hero && hero.y + hero.height < 900);
       return 'Name and role are visible in the initial desktop viewport.';
     });
     await check('Featured research accomplishment', 1, async () => {
       await open(page);
-      await link(page, 'Read the OCT case study').click();
+      await link(page, 'Optical imaging for liver transplantation').click();
       await visible(heading(page, 'Optical imaging for liver transplantation'));
       assert.equal(new URL(page.url()).hash, '#bile-duct-oct');
       await visible(page.getByText('The team studied 20 donor bile ducts ex vivo', {exact:false}));
@@ -88,13 +88,15 @@ try {
       await open(page);
       await link(page, 'View citation').click();
       assert.equal(new URL(page.url()).hash, '#neuromorphic-hardware');
-      assert.equal(await link(page, 'DOI').getAttribute('href'), 'https://doi.org/10.1109/AIxDKE67294.2026.00035');
+      assert.equal(await link(page, 'Read IEEE paper').getAttribute('href'), 'https://doi.org/10.1109/AIxDKE67294.2026.00035');
       assert.equal(await page.locator('#neuromorphic-hardware .authors strong').textContent(), 'Steven Di Jorio');
-      return 'Citation identifies Steven in the ordered byline, with DOI and IEEE links.';
+      await visible(page.locator('#neuromorphic-hardware .citation-doi'));
+      assert.equal(await page.locator('#neuromorphic-hardware a').count(), 1);
+      return 'Citation identifies Steven in the ordered byline, with a visible DOI and one publisher action.';
     });
     await check('Individual research contribution', 1, async () => {
       await open(page);
-      await link(page, 'Read the OCT case study').click();
+      await link(page, 'Optical imaging for liver transplantation').click();
       await visible(heading(page.locator('#bile-duct-oct'), 'My contribution'));
       await visible(page.getByText('I processed donor bile duct OCT scans', {exact:false}));
       return 'An explicit contribution section describes processing, annotation, metadata, and boundary review.';
@@ -103,7 +105,7 @@ try {
       await open(page);
       await link(page, 'Wearable stretch-sensor prototype').click();
       assert.equal(new URL(page.url()).hash, '#wearable-sensor');
-      await visible(page.getByText('I built the team’s Wheatstone-bridge sensor circuit', {exact:false}));
+      await visible(page.getByText('I built the team’s Wheatstone bridge', {exact:false}));
       assert.ok(await page.locator('#wearable-sensor img').evaluate(async img => {await img.decode(); return img.naturalWidth;}));
       return 'Prototype details and real bench image load at the project anchor.';
     });
@@ -117,19 +119,19 @@ try {
     });
     await check('CV in the browser and PDF download', 2, async () => {
       await open(page);
-      await link(page, 'View CV').click();
+      await link(page, 'Research CV').click();
       await visible(heading(page, 'Research experience'));
       const section = page.getByRole('navigation', {name: 'CV sections'}).getByRole('link', {name: 'Selected scholarly work'});
       await section.focus();
       await page.keyboard.press('Enter');
       assert.equal(new URL(page.url()).hash, '#scholarly-work');
       const [download] = await Promise.all([
-        page.waitForEvent('download'), link(page, 'Download CV (PDF)').click(),
+        page.waitForEvent('download'), link(page, 'Download Research CV (PDF)').click(),
       ]);
       const bytes = await readFile(await download.path());
       assert.equal(download.suggestedFilename(), 'steven-di-jorio-cv.pdf');
       assert.equal(bytes.subarray(0,5).toString(), '%PDF-');
-      return `Browser downloaded the ${bytes.length}-byte review PDF. Approval of the document is a separate release gate.`;
+      return `Browser downloaded the ${bytes.length}-byte research CV PDF.`;
     });
     await check('GitHub, LinkedIn, and Google Scholar', 0, async () => {
       await open(page);
@@ -146,24 +148,64 @@ try {
       return 'Three visible hero links match the verified author profiles. External availability is recorded separately.';
     });
     await check('Professional contact', 1, async () => {
-      await open(page);
+      await open(page, '/engineering/');
       await link(page, 'Contact').click();
-      assert.equal(new URL(page.url()).hash, '#contact');
+      assert.equal(page.url(), origin + '/engineering/#contact');
       const contact = page.locator('#contact').getByRole('link', {name: 'Connect on LinkedIn'});
       await visible(contact);
       assert.match(await contact.getAttribute('href'), /^https:\/\/www\.linkedin\.com\/in\//);
       assert.equal(await page.locator('a[href^="mailto:"], a[href^="tel:"]').count(), 0);
-      return 'Header Contact lands on the professional LinkedIn link.';
+      return 'Contact stays on the case page and links to the public professional profile.';
+    });
+    await check('Recruiter actions and engineering résumé', 1, async () => {
+      for (const [target, height] of [[page, 900], [phone, 812]]) {
+        await open(target);
+        const masthead = target.locator('.hero');
+        for (const label of ['See engineering projects', 'Engineering résumé (PDF)', 'Analog board and bench tests']) {
+          const box = await link(masthead, label).boundingBox();
+          assert.ok(box && box.y >= 0 && box.y + box.height < height, label);
+        }
+      }
+      const [download] = await Promise.all([
+        page.waitForEvent('download'), link(page.locator('.hero'), 'Engineering résumé (PDF)').click(),
+      ]);
+      const bytes = await readFile(await download.path());
+      assert.equal(download.suggestedFilename(), 'steven-di-jorio-engineering-resume.pdf');
+      assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+      await link(page, 'See engineering projects').click();
+      assert.equal(page.url(), origin + '/engineering/');
+      await open(page);
+      await link(page, 'Analog board and bench tests').click();
+      assert.equal(page.url(), origin + '/engineering/#fugaz');
+      return 'Homepage provides the engineering index, direct board case and one-click résumé.';
+    });
+    await check('Quantization and study evidence', 1, async () => {
+      await open(page);
+      await link(page, 'Model quantization for portable imaging').click();
+      await link(page.locator('#edge-imaging'), 'Benchmark results').click();
+      assert.equal(new URL(page.url()).hash, '#edge-imaging-results');
+      const table = page.locator('#edge-imaging').getByRole('table');
+      const rows = await table.locator('tbody tr').allTextContents();
+      assert.deepEqual(rows, ['Float3295.25%385.12.843', 'Quantized95.32%106.53.563']);
+      const code = link(page.locator('#edge-inference'), 'Study code, predictions and result tables');
+      assert.equal(await code.getAttribute('href'), 'https://github.com/AbielBerhanu/When-Does-a-Spiking-Decision-Core-Help');
+      return 'Benchmark values and the direct collaborative research repository are available.';
     });
     await check('Mobile navigation and keyboard focus', 2, async () => {
       for (const [label, path] of [['Research','/research/'],['Publications','/publications/'],
-        ['Engineering','/engineering/'],['Experience','/experience/'],['CV','/cv/'],['Contact','/#contact']]) {
+        ['Engineering','/engineering/'],['Experience','/experience/'],['Contact','/engineering/#contact']]) {
         await open(phone, '/engineering/');
         await phone.locator('.mobile-menu summary').click();
         assert.equal(await phone.locator('.mobile-menu').evaluate(element => element.open), true);
         await link(phone.locator('.mobile-menu'), label).click();
         assert.equal(phone.url().slice(origin.length), path);
       }
+      await open(phone, '/engineering/');
+      await phone.locator('.mobile-menu summary').click();
+      const [download] = await Promise.all([
+        phone.waitForEvent('download'), link(phone.locator('.mobile-menu'), 'Résumé').click(),
+      ]);
+      assert.equal(download.suggestedFilename(), 'steven-di-jorio-engineering-resume.pdf');
       await open(phone);
       await phone.keyboard.press('Tab');
       const focus = await phone.evaluate(() => ({target:document.activeElement.textContent.trim(),
@@ -175,7 +217,7 @@ try {
     });
     await check('Interactive research resources', 3, async () => {
       await open(page);
-      await link(page, 'Read the OCT case study').click();
+      await link(page, 'Optical imaging for liver transplantation').click();
       await link(page, 'Interactive peribiliary gland review').click();
       await page.locator('#definitions summary').focus();
       await page.keyboard.press('Space');

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Create the sanitized, website-only CV from selected public portfolio records."""
+"""Create the public CV or engineering résumé from selected portfolio records."""
 
+import argparse
 import os
 from datetime import datetime, timezone
 
@@ -10,7 +11,7 @@ from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer
 
-from build import CONTENT, CV, ORIGIN, PERSON, ROOT, cv_records, e
+from build import CONTENT, CV, ORIGIN, PERSON, RESUME, ROOT, cv_records, e
 
 INK = colors.HexColor("#172136")
 BODY = colors.HexColor("#344057")
@@ -59,7 +60,8 @@ def page_footer(canvas, doc):
     canvas.restoreState()
 
 
-def make():
+def make_cv():
+    story.clear()
     os.environ["SOURCE_DATE_EPOCH"] = str(int(datetime.fromisoformat(CV["modified"]).replace(tzinfo=timezone.utc).timestamp()))
     add(e(PERSON["name"]), "name")
     add("CURRICULUM VITAE", "label")
@@ -102,5 +104,64 @@ def make():
     print(output.relative_to(ROOT))
 
 
+def make_resume():
+    story.clear()
+    os.environ["SOURCE_DATE_EPOCH"] = str(int(datetime.fromisoformat(RESUME["modified"]).replace(tzinfo=timezone.utc).timestamp()))
+    projects = {item["id"]: item for group in ("research", "engineering") for item in CONTENT[group]}
+    teaching = next(item for item in CONTENT["experience"] if item["id"] == "ta")
+    paper = cv_records("publications", "publication_ids")[0]
+    profile = next(item for item in PERSON["profiles"] if item["label"] == PERSON["contact_profile"])
+
+    add(e(PERSON["name"]), "name")
+    add("ENGINEERING RÉSUMÉ", "label")
+    add(f'{web("stevendijorio.com", ORIGIN)}  |  {web(profile["label"], profile["url"])}')
+    section("Education")
+    item(PERSON["institution"], f'{PERSON["degree"]} · {PERSON["minor"]} · {PERSON["graduation"]}')
+
+    section("Engineering and research experience")
+    add("INQUIRE Lab | Undergraduate Researcher", "entry")
+    add(project_text(projects["fugaz"], "/engineering/", include_result=True))
+    add("INQUIRE Lab | Provost’s Summer UReCA Fellow", "entry")
+    add(project_text(projects["edge-imaging"], "/research/", include_result=True))
+    add("Tang Lab | CURE Research Fellow", "entry")
+    oct_case = projects["bile-duct-oct"]
+    add(project_text(oct_case, "/research/", include_result=True))
+
+    section("Engineering design projects")
+    for identifier in ("wearable-sensor", "adaptive-toothbrush"):
+        add(project_text(projects[identifier], "/engineering/"))
+
+    section("Teaching and publication")
+    add(f'<b>{e(teaching["title"])}</b> · {e(teaching["description"])}')
+    add(f'IEEE AIxDKE coauthor · {web(paper["title"], paper["links"][0]["url"])} ({e(paper["details"])}).')
+
+    section("Technical skills")
+    add("Analog circuit design, PCB assembly, oscilloscopes, function generators, Arduino Uno, "
+        "NGSpice, COMSOL, CAD prototyping, Python, MATLAB, TensorFlow Lite, and ImageJ.")
+
+    output = ROOT / RESUME["path"].lstrip("/")
+    output.parent.mkdir(parents=True, exist_ok=True)
+
+    def one_page(_canvas, doc):
+        raise ValueError(f"Engineering résumé exceeded one page ({doc.page})")
+
+    SimpleDocTemplate(
+        str(output), pagesize=letter, leftMargin=53, rightMargin=53, topMargin=43, bottomMargin=45,
+        title=f'{PERSON["name"]} - Engineering Resume', author=PERSON["name"], invariant=1,
+    ).build(story, onLaterPages=one_page)
+    print(output.relative_to(ROOT))
+
+
+def project_text(record, collection, include_result=False):
+    project_link = web(record["title"], ORIGIN + collection + "#" + record["id"])
+    text = record["summary"]
+    if include_result:
+        text += " " + record["card_result"]
+    return f'<b>{project_link}</b> · {e(text)}'
+
+
 if __name__ == "__main__":
-    make()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--resume", action="store_true", help="Generate the one-page public engineering résumé.")
+    args = parser.parse_args()
+    (make_resume if args.resume else make_cv)()

@@ -18,13 +18,14 @@ CONTENT = json.loads((SOURCE / "content.json").read_text())
 RESOURCES = json.loads((SOURCE / "resources.json").read_text())
 PERSON = CONTENT["person"]
 CV = CONTENT["documents"]["cv"]
+RESUME = CONTENT["documents"]["resume"]
 NAV = {
-    "/research/": "Research",
-    "/publications/": "Publications",
     "/engineering/": "Engineering",
+    "/research/": "Research",
     "/experience/": "Experience",
+    "/publications/": "Publications",
 }
-HOME_DESCRIPTION = "Steven Di Jorio studies biomedical engineering at the University of Oklahoma. Explore his work in medical imaging, neuromorphic hardware, and clinical research."
+HOME_DESCRIPTION = "Steven Di Jorio is a biomedical engineering student at the University of Oklahoma. See his work in analog circuit testing, biomedical imaging, and machine-learning evaluation."
 
 
 def e(value):
@@ -48,12 +49,13 @@ def action(label, url, secondary=False, download=False):
     return link(label, url, style, " download" if download else "")
 
 
-def heading(label, title, intro=""):
+def heading(label, title, intro="", supporting_link=None):
     description = f'<p class="page-description">{e(intro)}</p>' if intro else ""
     eyebrow = f'<p class="eyebrow">{e(label)}</p>' if label else ""
+    supporting = '<p class="case-document">' + link(*supporting_link) + '</p>' if supporting_link else ""
     return f'''<header class="page-heading wrap">
       {eyebrow}
-      <h1>{e(title)}</h1>{description}
+      <h1>{e(title)}</h1>{description}{supporting}
     </header>'''
 
 
@@ -65,18 +67,17 @@ def navigation(route):
 
 
 def header(route):
-    current = ' aria-current="page"' if route == "/cv/" else ""
     items = navigation(route)
-    cv = f'<li>{link("CV", "/cv/", "nav-cv", current)}</li>'
-    contact = f'<li>{link("Contact", "/#contact", "")}</li>'
+    resume = f'<li>{link("Résumé", RESUME["path"], "nav-cv", " download")}</li>'
+    contact = f'<li>{link("Contact", "#contact", "")}</li>'
     return f'''<a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap header-inner">
         <a class="wordmark" href="/">{e(PERSON["name"])}</a>
-        <nav class="desktop-nav" aria-label="Main"><ul>{items}{contact}{cv}</ul></nav>
+        <nav class="desktop-nav" aria-label="Main"><ul>{items}{contact}{resume}</ul></nav>
         <details class="mobile-menu">
           <summary>Menu <span class="menu-icon" aria-hidden="true"></span></summary>
-          <nav aria-label="Main"><ul>{items}{contact}{cv}</ul></nav>
+          <nav aria-label="Main"><ul>{items}{contact}{resume}</ul></nav>
         </details>
       </div>
     </header>'''
@@ -85,12 +86,16 @@ def header(route):
 def footer():
     contact = next(profile for profile in PERSON["profiles"] if profile["label"] == PERSON["contact_profile"])
     other_profiles = [profile for profile in PERSON["profiles"] if profile != contact]
-    return f'''<footer class="site-footer" id="contact">
+    return f'''<footer class="site-footer" id="contact" tabindex="-1">
       <div class="wrap footer-inner">
         <div><p class="eyebrow">Contact</p><h2>Get in touch</h2>
           {link("Connect on " + contact["label"], contact["url"])}
         </div>
         <div class="footer-right">
+          <ul class="footer-profiles">
+            <li>{link("Engineering résumé (PDF)", RESUME["path"], "text-link", " download")}</li>
+            <li>{link("Research CV", "/cv/")}</li>
+          </ul>
           {links(other_profiles, "footer-profiles")}
           <p>{e(PERSON["name"])} · {e(PERSON["institution"])}</p>
         </div>
@@ -156,19 +161,18 @@ def page(route, title, description, body, structured=None, canonical=None, index
 
 
 def portrait():
-    sizes = "(max-width: 630px) min(calc(100vw - 40px), 384px), (max-width: 900px) 36vw, 424px"
+    sizes = "(max-width: 630px) min(calc(100vw - 40px), 352px), (max-width: 900px) 36vw, 424px"
     return f'''<figure class="hero-portrait">
       <picture>
         <source type="image/avif" srcset="/assets/portrait-460.avif 460w, /assets/portrait-800.avif 800w" sizes="{sizes}">
         <img src="/assets/portrait-460.webp" srcset="/assets/portrait-460.webp 460w, /assets/portrait-800.webp 800w"
           sizes="{sizes}" width="460" height="460" alt="Portrait of Steven Di Jorio" fetchpriority="high">
       </picture>
-      <figcaption>{e(PERSON["degree"])} <span>{e(PERSON["graduation"])}</span></figcaption>
     </figure>'''
 
 
-def poster(caption=False):
-    credit = '<figcaption>Presenting bile duct OCT research at the 2025 CURE Summer Research Symposium.</figcaption>' if caption else ""
+def poster():
+    credit = '<figcaption>Presenting bile duct OCT research at the 2025 CURE Summer Research Symposium.</figcaption>'
     sizes = "(max-width: 630px) calc(100vw - 40px), (max-width: 900px) 54vw, 660px"
     return f'''<figure class="poster">
       <picture>
@@ -192,8 +196,8 @@ def dataset_figure():
     </figure>'''
 
 
-def bridge(caption=True):
-    credit = '<figcaption>Breadboard used while troubleshooting the wearable sensor’s Wheatstone bridge.</figcaption>' if caption else ""
+def bridge():
+    credit = '<figcaption>Wheatstone bridge breadboard. Arduino Uno serial voltage readings helped investigate bridge imbalance.</figcaption>'
     return f'''<figure class="poster">
       <picture>
         <source type="image/avif" srcset="/assets/bridge-prototype.avif">
@@ -209,96 +213,76 @@ def compact_case(record, path):
       <p class="eyebrow">{e(record["affiliation"].split(" · ")[0])}</p>
       <h3>{link(record["title"], path + "#" + record["id"], "heading-link")}</h3>
       <p>{e(record["summary"])}</p>
+      <p class="card-result">{e(record["card_result"])}</p>
     </article>'''
 
 
 def home():
     featured = CONTENT["featured"]
-    research = {item["id"]: item for item in CONTENT["research"]}
-    engineering = {item["id"]: item for item in CONTENT["engineering"]}
-    first, *additional_research = [research[key] for key in featured["research"]]
-    projects = [engineering[key] for key in featured["engineering"]]
+    projects = {
+        item["id"]: (item, f"/{collection}/")
+        for collection in ("engineering", "research") for item in CONTENT[collection]
+    }
+    selected = "".join(compact_case(*projects[key]) for key in featured["projects"])
+    more = "".join(compact_case(*projects[key]) for key in featured["more_projects"])
     paper = next(item for item in CONTENT["publications"] if item["id"] == featured["publication"])
-    other_research = "".join(compact_case(item, "/research/") for item in additional_research)
-    bench_project = next((item for item in projects if item["id"] == "wearable-sensor"), None)
-    engineering_list = "".join(compact_case(item, "/engineering/") for item in projects if item != bench_project)
-    if bench_project:
-        engineering_section = f'''<div class="bench-layout">
-          <div class="bench-feature">{bridge(False)}{compact_case(bench_project, "/engineering/")}</div>
-          <div class="secondary-work">{engineering_list}</div>
-        </div>'''
-    else:
-        engineering_section = f'<div class="compacts three">{engineering_list}</div>'
+    teaching = next(item for item in CONTENT["experience"] if item["id"] == "ta")
     return f'''<section class="hero-shell" id="hero" aria-labelledby="name">
       <div class="wrap hero">
       <div class="hero-copy" id="about">
         <p class="eyebrow hero-label">{e(PERSON["institution"])}</p>
         <h1 id="name">{e(PERSON["name"])}</h1>
-        <p class="hero-role">{e(PERSON["identity"])}</p>
+        <p class="hero-role">{e(PERSON["degree"])} · {e(PERSON["graduation"])}</p>
         <p class="hero-intro">{e(PERSON["intro"])}</p>
-        <div class="actions">{action("Explore research", "/research/")}{action("View CV", "/cv/", True)}</div>
-        {links(PERSON["profiles"], "profile-links")}
+        <div class="actions">{action("See engineering projects", "/engineering/")}
+          {action("Engineering résumé (PDF)", RESUME["path"], secondary=True, download=True)}</div>
+        <p class="hero-project">{link("Analog board and bench tests", "/engineering/#fugaz")}</p>
+        {links([{"label": "Research CV", "url": "/cv/"}, *PERSON["profiles"]], "profile-links")}
       </div>
       {portrait()}
       </div>
     </section>
-    <nav class="evidence-nav" aria-label="Featured portfolio destinations">
-      <ul class="wrap evidence-links">
-        <li><a href="/publications/#{e(paper['id'])}"><strong>Published research</strong><span>IEEE proceedings</span></a></li>
-        <li><a href="/engineering/"><strong>Engineering work</strong><span>Circuits and prototypes</span></a></li>
-        <li><a href="/experience/#pemrap"><strong>Clinical experience</strong><span>Pediatric emergency medicine</span></a></li>
-      </ul>
-    </nav>
+    <section class="wrap block" id="projects" aria-labelledby="home-projects">
+      <div class="section-heading"><h2 id="home-projects">Selected projects</h2></div>
+      <div class="compacts three">{selected}</div>
+      <nav class="project-indexes" aria-label="Project collections">
+        {link("All engineering projects", "/engineering/")}{link("All research", "/research/")}
+      </nav>
+    </section>
     <section class="research-band" id="research" aria-labelledby="home-research">
       <div class="wrap block">
-        <div class="section-heading"><h2 id="home-research">Selected research</h2>{link("All research", "/research/")}</div>
-        <div class="selected-work">
-        <article class="featured">
-          {poster()}
-          <div>
-            <p class="eyebrow">{e(first["affiliation"])}</p>
-            <h3>{link(first["title"], "/research/#" + first["id"], "heading-link")}</h3>
-            <p>{e(first["summary"])}</p>
-            {link("Read the OCT case study", "/research/#" + first["id"])}
-          </div>
-        </article>
-        <div class="secondary-work">{other_research}</div>
-        </div>
+        <div class="section-heading"><h2 id="home-research">More projects</h2></div>
+        <div class="compacts three">{more}</div>
       </div>
-    </section>
-    <section class="wrap block" id="projects" aria-labelledby="home-projects">
-      <div class="section-heading"><h2 id="home-projects">Engineering projects</h2>{link("All engineering projects", "/engineering/")}</div>
-      {engineering_section}
     </section>
     <section class="publication-band" aria-labelledby="home-paper">
       <div class="wrap spotlight">
-        <div><p class="eyebrow">Published IEEE proceedings · 2026</p>
-        <h2 id="home-paper">{link(paper["title"], "/publications/#" + paper["id"], "heading-link")}</h2></div>
-        <div class="spotlight-links">{link("View citation", "/publications/#" + paper["id"])}
-        {link("Open published paper", paper["links"][0]["url"])}</div>
+        <div><h2 id="home-paper">Selected publication</h2>
+          <p>{link(paper["title"], "/publications/#" + paper["id"])} <span>· IEEE, 2026</span></p>
+        </div>
+        <div class="spotlight-links">{link("View citation", "/publications/#" + paper["id"])}</div>
       </div>
     </section>
     <section class="wrap block home-experience" id="awards" aria-labelledby="home-experience">
-      <div class="section-heading"><h2 id="home-experience">Fellowships &amp; clinical research</h2>{link("View experience", "/experience/")}</div>
+      <div class="section-heading"><h2 id="home-experience">Experience</h2>{link("View experience", "/experience/")}</div>
       <div class="compacts home-roles">
-        <div>
-          <h3>Research fellowships</h3>
-          <ul>{''.join(f'<li>{e(item["title"])}</li>' for item in CONTENT["fellowships"])}</ul>
-        </div>
-        <div>
-          <h3>Pediatric emergency medicine</h3>
-          <p>{e(CONTENT["experience"][0]["description"])}</p>
-          {link("Clinical research experience", "/experience/#pemrap")}
-        </div>
+        <div><h3>Engineering teaching</h3><p>{e(teaching["description"])}</p>
+          {link("Teaching experience", "/experience/#ta")}</div>
+        <div><h3>Clinical research</h3><p>Supported participant recruitment and entered study data in REDCap.</p>
+          {link("Clinical research experience", "/experience/#pemrap")}</div>
       </div>
+      <p class="experience-link">{link("Research fellowships", "/experience/#fellowships")}</p>
     </section>
     <aside class="wrap home-cv" id="resume" aria-label="Professional documents">
-      <h2>Curriculum vitae</h2>{action("View and download", "/cv/", True)}
+      <h2>Professional documents</h2>
+      <div class="document-actions">{link("Engineering résumé (PDF)", RESUME["path"], "text-link", " download")}
+        {link("Research CV", "/cv/")}</div>
     </aside>'''
 
 
-def contents(items, label):
-    return f'<nav class="contents" aria-label="{e(label)}"><p class="eyebrow">On this page</p>' + links(
+def contents(items, label, case_index=False):
+    style, title = ("contents case-index", "Jump to a project") if case_index else ("contents", "On this page")
+    return f'<nav class="{style}" aria-label="{e(label)}"><p class="eyebrow">{title}</p>' + links(
         [{"label": item["title"], "url": "#" + item["id"]} for item in items]
     ) + "</nav>"
 
@@ -312,28 +296,50 @@ def workflow_figure(workflow):
     </figure>'''
 
 
+def result_table(table):
+    headers = "".join(f'<th scope="col">{e(column)}</th>' for column in table["columns"])
+    rows = []
+    for label, *values in table["rows"]:
+        cells = "".join(f"<td>{e(value)}</td>" for value in values)
+        rows.append(f'<tr><th scope="row">{e(label)}</th>{cells}</tr>')
+    return f'''<table class="result-table">
+      <caption>{e(table["caption"])}</caption>
+      <thead><tr>{headers}</tr></thead><tbody>{"".join(rows)}</tbody>
+    </table><p class="result-note">{e(table["note"])}</p>'''
+
+
 def case_study(item, asset=""):
     tags = "".join(f"<li>{e(method)}</li>" for method in item["methods"])
     workflow = workflow_figure(item["workflow"]) if "workflow" in item else ""
-    references = links(item["links"])
-    if references:
-        references = f'<h3>Sources &amp; related work</h3>{references}'
-    return f'''<article class="case-study" id="{e(item['id'])}">
-      <header><p class="eyebrow">{e(item['affiliation'])}</p>
-        <h2>{e(item['title'])}</h2><p class="case-summary">{e(item['summary'])}</p>
+    table = result_table(item["result_table"]) if "result_table" in item else ""
+    references = item["links"]
+    if "evidence_label" in item:
+        evidence = {"label": item["evidence_label"], "url": "#" + item["id"] + "-results"}
+        more_references = references
+    else:
+        evidence, *more_references = references
+    more_sources = links(more_references)
+    related = "".join(f'<h3>{e(record["title"])}</h3><p>{e(record["description"])}</p>'
+                      for record in item.get("related", []))
+    return f'''<article class="case-study" id="{e(item["id"])}">
+      <header><p class="eyebrow">{e(item["affiliation"])}</p>
+        <h2>{e(item["title"])}</h2><p class="case-summary">{e(item["summary"])}</p>
+        <p class="case-first-link">{link(evidence["label"], evidence["url"])}</p>
       </header>
       <div class="case-layout">
         <div class="case-main">
-          <p>{e(item['context'])}</p>
-          <h3>My contribution</h3><p>{e(item['contribution'])}</p>
-          {workflow}{asset}
-          <h3>Outcome and status</h3><p>{e(item['outcome'])}</p>
-          <h3>Limitations</h3><p>{e(item['limit'])}</p>
+          <h3>My contribution</h3><p>{e(item["contribution"])}</p>
+          <div class="case-results" id="{e(item["id"])}-results">
+            <h3>Outcome and status</h3><p>{e(item["outcome"])}</p>{table}{workflow}{asset}
+          </div>
+          <h3>Context</h3><p>{e(item["context"])}</p>
+          {related}
+          <h3>Limitations</h3><p>{e(item["limit"])}</p>
         </div>
         <aside class="case-evidence">
           <h3>Methods &amp; tools</h3>
           <ul class="method-list">{tags}</ul>
-          {references}
+          {f'<h3>Sources &amp; related work</h3>{more_sources}' if more_sources else ''}
         </aside>
       </div>
     </article>'''
@@ -341,8 +347,9 @@ def case_study(item, asset=""):
 
 def case_page(collection, title, intro, assets):
     items = CONTENT[collection]
-    return heading("", title, intro) + f'''<div class="wrap editorial-layout">
-      {contents(items, f"{title} on this page")}
+    document = ("Research CV", "/cv/") if collection == "research" else None
+    return heading("", title, intro, document) + f'''<div class="wrap editorial-layout">
+      {contents(items, f"{title} on this page", case_index=True)}
       <div>{''.join(case_study(item, assets.get(item["id"], "")) for item in items)}</div>
     </div>'''
 
@@ -353,6 +360,13 @@ def authors(item):
         for name in item["authors"]
     )
     return f'<p class="authors">{", ".join(ordered)}</p>' if item["authors"] else ""
+
+
+def citation_links(record):
+    if "doi" not in record:
+        return links(record["links"])
+    return f'''<p class="citation-doi">DOI <span>{e(record["doi"])}</span></p>
+      {link("Read IEEE paper", record["links"][0]["url"], "text-link citation-action")}'''
 
 
 def publications():
@@ -366,7 +380,7 @@ def publications():
               <h3>{e(item['title'])}</h3>
               {authors(item)}
               <p class="citation-venue">{e(item['venue'])} <span>·</span> {e(item['details'])}</p>
-              {links(item['links'])}
+              {citation_links(item)}
             </article>'''
             for item in sorted(records, key=lambda item: item["date"], reverse=True)
         )
@@ -482,11 +496,14 @@ def cv():
         f'<section class="cv-section" id="{identifier}"><h2>{e(label)}</h2>{details}</section>'
         for identifier, label, details in sections
     )
-    return heading(PERSON["name"], "Curriculum vitae") + f'''
+    return heading(PERSON["name"], "Research CV") + f'''
       <div class="wrap document-layout">
         <div class="document-card">
           <p>Updated {e(CV["updated"])}</p>
-          {action("Download CV (PDF)", CV["path"], download=True)}
+          <div class="document-actions">
+            {action("Download Research CV (PDF)", CV["path"], download=True)}
+            {link("Engineering résumé (PDF)", RESUME["path"], "text-link", " download")}
+          </div>
         </div>
       </div>
       <div class="wrap editorial-layout cv-layout">
@@ -583,15 +600,15 @@ def validate():
 
     check_urls(CONTENT)
     check_urls(RESOURCES)
-    for collection in ("research", "engineering"):
-        available = {item["id"] for item in CONTENT[collection]}
-        featured = CONTENT["featured"][collection]
-        if not featured or set(featured) - available:
-            raise ValueError(f"Check homepage selections for {collection}")
+    project_ids = {item["id"] for group in ("engineering", "research") for item in CONTENT[group]}
+    selections = CONTENT["featured"]["projects"] + CONTENT["featured"]["more_projects"]
+    if len(selections) != len(project_ids) or set(selections) != project_ids:
+        raise ValueError("Homepage selections must list each project once")
     if not any(item["id"] == CONTENT["featured"]["publication"] for item in CONTENT["publications"]):
         raise ValueError("Check the homepage publication selection")
-    if not (ROOT / CV["path"].lstrip("/")).is_file():
-        raise ValueError("The public CV path must point to an existing file")
+    for document in (CV, RESUME):
+        if not (ROOT / document["path"].lstrip("/")).is_file():
+            raise ValueError(f'Missing public document: {document["path"]}')
 
 
 def render():
@@ -600,11 +617,11 @@ def render():
     engineering_intro = "Circuit design, sensor troubleshooting, and assistive device prototyping."
     rendered = {
         "/": page("/", "Home", HOME_DESCRIPTION, home(), structured_profile()),
-        "/research/": page("/research/", "Research", research_intro, case_page("research", "Research", research_intro, {"bile-duct-oct": poster(True), "edge-imaging": dataset_figure()})),
+        "/research/": page("/research/", "Research", research_intro, case_page("research", "Research", research_intro, {"bile-duct-oct": poster(), "edge-imaging": dataset_figure()})),
         "/engineering/": page("/engineering/", "Engineering", engineering_intro, case_page("engineering", "Engineering projects", engineering_intro, {"wearable-sensor": bridge()})),
         "/publications/": page("/publications/", "Publications & presentations", "Steven Di Jorio’s published IEEE proceedings paper, END2CANCER abstract, and research posters.", publications(), scholarly_schema()),
         "/experience/": page("/experience/", "Experience", "Education, clinical and research experience, fellowships, and technical competencies.", experience()),
-        "/cv/": page("/cv/", "Curriculum vitae", "Read Steven Di Jorio’s curriculum vitae online or download the PDF.", cv()),
+        "/cv/": page("/cv/", "Research CV", "Read Steven Di Jorio’s research CV online or download his research CV and engineering résumé.", cv()),
         "/what_is_beales_sacculi.html": page("/what_is_beales_sacculi.html", "Peribiliary glands & cystic dilation", "An interactive, sourced review of peribiliary glands, cystic dilation, and imaging.", review()),
         "/infographic.html": page("/infographic.html", "Biliary injury in liver transplantation", "A source-linked overview of peribiliary glands and biliary injury after liver transplantation.", overview()),
         "/cystic_dilation_review/": alias(),

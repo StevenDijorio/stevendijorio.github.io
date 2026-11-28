@@ -18,6 +18,10 @@ PHONE_PATTERN = re.compile(
     r"(?<![\w.])(?:\+?1[ .-]?)?(?:(?:\([2-9][0-9]{2}\)[ .-]?|[2-9][0-9]{2}[ .-])[0-9]{3}[ .-][0-9]{4}"
     r"|[2-9][0-9]{2}[2-9][0-9]{6})(?![\w.])"
 )
+PUBLIC_PDFS = {
+    "assets/pdfs/steven-di-jorio-cv.pdf",
+    "assets/pdfs/steven-di-jorio-engineering-resume.pdf",
+}
 ALLOWED_SUFFIXES = {".html", ".xml", ".txt", ".css", ".js", ".woff2", ".pdf", ".avif", ".webp", ".png", ".jpg"}
 
 
@@ -72,7 +76,7 @@ def verify(root):
                     errors.append(f"Direct contact information in {relative}")
                 documents[route(relative)] = Document(contents)
 
-    if pdfs != ["assets/pdfs/steven-di-jorio-cv.pdf"]:
+    if set(pdfs) != PUBLIC_PDFS:
         errors.append(f"Unexpected public PDFs {pdfs}")
     sitemap = ElementTree.parse(root / "sitemap.xml").getroot()
     indexable = {node.text for node in sitemap.findall(".//{*}loc")}
