@@ -21,6 +21,14 @@ const open = async (target, route = '/') => {
   const response = await target.goto(origin + route, {waitUntil:'domcontentloaded'});
   assert.equal(response.status(), 200);
 };
+const viewDocument = async (target, control, route, title) => {
+  assert.equal(await control.getAttribute('href'), route);
+  assert.equal(await control.getAttribute('download'), null);
+  await control.click();
+  await target.waitForURL(origin + route);
+  await visible(heading(target, title));
+  await visible(target.locator('.document-body'));
+};
 const journeys = [];
 async function check(name, steps, action) {
   try {
@@ -86,7 +94,7 @@ try {
       await visible(page.locator('#bile-duct-oct-results').getByText('20 donor bile ducts imaged ex vivo', {exact:false}).first());
       return 'Homepage feature lands at the case with the documented cohort and workflow.';
     });
-    await check('Published paper', 1, async () => {
+    await check('Published and under-review papers', 1, async () => {
       await open(page);
       await link(page, 'View citation').click();
       assert.equal(new URL(page.url()).hash, '#neuromorphic-hardware');
@@ -94,13 +102,20 @@ try {
       assert.equal(await page.locator('#neuromorphic-hardware .authors strong').textContent(), 'Steven Di Jorio');
       await visible(page.locator('#neuromorphic-hardware .citation-doi'));
       assert.equal(await page.locator('#neuromorphic-hardware a').count(), 1);
-      return 'Citation identifies Steven in the ordered byline, with a visible DOI and one publisher action.';
+      const manuscript = page.locator('#spoken-action-under-review');
+      await visible(manuscript);
+      assert.match(await manuscript.locator('.citation-venue').innerText(), /IEEE AIxDKE 2027.*under review/i);
+      assert.match(await manuscript.locator('.authors').innerText(), /^Steven Di Jorio, Abiel M\. Berhanu, Sarah Sharif, Yaser Banad$/);
+      assert.equal(await manuscript.locator('.citation-doi').count(), 0);
+      const scholarly = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+      assert.ok(!scholarly['@graph'].some(record => record['@id'].endsWith('#spoken-action-under-review')));
+      return 'The published paper has its DOI, and the newer manuscript has a separate under-review entry and ordered byline.';
     });
     await check('Individual research contribution', 1, async () => {
       await open(page);
       await link(page, 'Optical imaging for liver transplantation').click();
       await visible(heading(page.locator('#bile-duct-oct'), 'My contribution'));
-      await visible(page.getByText('I processed donor bile duct OCT scans', {exact:false}));
+      await visible(page.getByText('I processed 2,000 donor bile duct OCT scans', {exact:false}));
       await link(page, 'OCT workflow and findings').click();
       assert.equal(new URL(page.url()).hash, '#bile-duct-oct-results');
       await visible(page.locator('#bile-duct-oct-results .workflow-figure'));
@@ -120,6 +135,9 @@ try {
       assert.match(await screening.innerText(), /Glove and sleeve\s+4\.06/);
       assert.match(await screening.innerText(), /Head support \(selected\)\s+3\.97/);
       assert.match(await screening.innerText(), /Wrist strap\s+3\.08/);
+      const holder = page.locator('#adaptive-toothbrush');
+      assert.match(await holder.locator('.case-summary').innerText(), /SolidWorks.*3D-printed/);
+      assert.match(await holder.locator('.case-main').innerText(), /3MF build plates.*clamp cycling/s);
       const diagram = page.locator('#adaptive-toothbrush-results img');
       await diagram.scrollIntoViewIfNeeded();
       assert.ok(await diagram.evaluate(async img => {await img.decode(); return img.naturalWidth;}));
@@ -133,7 +151,20 @@ try {
       await visible(link(page, 'Analog hardware case study'));
       return 'Competencies are grouped and linked to their evidence.';
     });
-    await check('CV in the browser and PDF download', 2, async () => {
+    await check('Engineering teaching across three courses', 1, async () => {
+      await open(page);
+      await link(page, 'Teaching experience').click();
+      assert.equal(new URL(page.url()).hash, '#ta');
+      const experience = await page.locator('#ta .role-details').innerText();
+      assert.match(experience, /ENGR 1413.*58 students/);
+      assert.match(experience, /ENGR 1421.*test plans/);
+      assert.match(experience, /ENGR 2002.*40-student section/);
+      await open(page, '/cv/#clinical-research-and-service');
+      const teaching = page.getByRole('heading', {name:'Undergraduate Teaching Assistant', exact:true}).locator('..');
+      assert.equal(await teaching.locator('.role-details').innerText(), experience);
+      return 'The homepage opens the TA entry and the same course-specific evidence is shown in the CV summary.';
+    });
+    await check('Document views and optional downloads', 2, async () => {
       await open(page);
       await link(page, 'Research CV').click();
       await visible(heading(page, 'Research experience'));
@@ -141,13 +172,21 @@ try {
       await section.focus();
       await page.keyboard.press('Enter');
       assert.equal(new URL(page.url()).hash, '#scholarly-work');
-      const [download] = await Promise.all([
-        page.waitForEvent('download'), link(page, 'Download Research CV (PDF)').click(),
-      ]);
-      const bytes = await readFile(await download.path());
-      assert.equal(download.suggestedFilename(), 'steven-di-jorio-cv.pdf');
-      assert.equal(bytes.subarray(0,5).toString(), '%PDF-');
-      return `Browser downloaded the ${bytes.length}-byte research CV PDF.`;
+      for (const [viewLabel, route, title, downloadLabel, filename] of [
+        ['View Research CV', '/cv/full/', 'Full Research CV', 'Download Research CV (PDF)', 'steven-di-jorio-cv.pdf'],
+        ['View engineering résumé', '/cv/resume/', 'Engineering Résumé', 'Download engineering résumé (PDF)', 'steven-di-jorio-engineering-resume.pdf'],
+      ]) {
+        await viewDocument(page, link(page, viewLabel), route, title);
+        assert.match(await page.locator('.document-body').innerText(), /expected May 2027/i);
+        await open(page, '/cv/');
+        const [download] = await Promise.all([
+          page.waitForEvent('download', {timeout: 8000}), link(page, downloadLabel).click(),
+        ]);
+        const bytes = await readFile(await download.path());
+        assert.equal(download.suggestedFilename(), filename);
+        assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+      }
+      return 'Both complete documents can be read on the site or explicitly downloaded as PDFs.';
     });
     await check('GitHub, LinkedIn, and Google Scholar', 0, async () => {
       await open(page);
@@ -180,17 +219,13 @@ try {
       for (const [target, height] of [[page, 900], [phone, 812]]) {
         await open(target);
         const masthead = target.locator('.hero');
-        for (const label of ['See engineering projects', 'Engineering résumé (PDF)', 'Analog board and bench tests']) {
+        for (const label of ['See engineering projects', 'Engineering résumé', 'Analog board and bench tests']) {
           const box = await link(masthead, label).boundingBox();
           assert.ok(box && box.y >= 0 && box.y + box.height < height, label);
         }
       }
-      const [download] = await Promise.all([
-        page.waitForEvent('download'), link(page.locator('.hero'), 'Engineering résumé (PDF)').click(),
-      ]);
-      const bytes = await readFile(await download.path());
-      assert.equal(download.suggestedFilename(), 'steven-di-jorio-engineering-resume.pdf');
-      assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+      await viewDocument(page, link(page.locator('.hero'), 'Engineering résumé'), '/cv/resume/', 'Engineering Résumé');
+      await open(page);
       await link(page, 'See engineering projects').click();
       assert.equal(page.url(), origin + '/engineering/');
       await open(page);
@@ -232,10 +267,7 @@ try {
       }
       await open(phone, '/engineering/');
       await phone.locator('.mobile-menu summary').click();
-      const [download] = await Promise.all([
-        phone.waitForEvent('download'), link(phone.locator('.mobile-menu'), 'Résumé').click(),
-      ]);
-      assert.equal(download.suggestedFilename(), 'steven-di-jorio-engineering-resume.pdf');
+      await viewDocument(phone, link(phone.locator('.mobile-menu'), 'Résumé'), '/cv/resume/', 'Engineering Résumé');
       await open(phone);
       await phone.keyboard.press('Tab');
       const focus = await phone.evaluate(() => ({target:document.activeElement.textContent.trim(),
@@ -267,7 +299,7 @@ try {
       await link(page, 'Clinical research experience').click();
       assert.equal(new URL(page.url()).hash, '#pemrap');
       await visible(heading(page, 'Student Research Associate'));
-      await visible(page.getByText('entry of study data in REDCap', {exact:false}));
+      await visible(page.getByText('entered recruitment and study data in REDCap', {exact:false}));
       return 'PEMRaP duties and clinical program link are available at a direct anchor.';
     });
   }

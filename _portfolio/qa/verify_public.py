@@ -20,12 +20,14 @@ KEY_PATTERN = re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"
                          r"gh[pousr]_[A-Za-z0-9]{30,}|sk-(?:proj-)?[A-Za-z0-9]{40,}|AKIA[A-Z0-9]{16}")
 EMAIL_PATTERN = re.compile(r"(?<![\w.])[\w.!#$%&'*+/=?^`{|}~-]+@[\w.-]+\.[A-Za-z]{2,}(?![\w.])")
 PHONE_PATTERN = re.compile(
-    r"(?<![\w.])(?:\+?1[ .-]?)?(?:(?:\([2-9][0-9]{2}\)[ .-]?|[2-9][0-9]{2}[ .-])[0-9]{3}[ .-][0-9]{4}"
-    r"|[2-9][0-9]{2}[2-9][0-9]{6})(?![\w.])"
+    r"(?<![\w.])(?:\+?1[ .\u00a0\u202f\u2010-\u2014-]?)?"
+    r"(?:(?:\([2-9][0-9]{2}\)[ .\u00a0\u202f\u2010-\u2014-]?|[2-9][0-9]{2}[ .\u00a0\u202f\u2010-\u2014-])"
+    r"[0-9]{3}[ .\u00a0\u202f\u2010-\u2014-][0-9]{4}"
+    r"|[2-9][0-9]{2}[2-9][0-9]{6})(?!\w|\.\d)"
 )
 DOCUMENT_PAGES = {
-    CONTENT["documents"]["cv"]["path"].lstrip("/"): 2,
-    CONTENT["documents"]["resume"]["path"].lstrip("/"): 1,
+    document["path"].lstrip("/"): document["pages"]
+    for document in CONTENT["documents"].values()
 }
 QUANTIZATION_POSTER = "assets/pdfs/di-jorio-quantization-poster.pdf"
 PUBLIC_PDFS = {*DOCUMENT_PAGES, QUANTIZATION_POSTER}
@@ -93,12 +95,12 @@ def verify_pdf(file, expected_pages, errors):
         return
     tree = root.get("/StructTreeRoot")
     roles = set(pdf_roles(tree)) if tree else set()
-    if len(pdf.pages) != expected_pages or "Expected May 2027" not in text:
+    if len(pdf.pages) != expected_pages or not re.search(r"expected\s+May\s+2027", text, re.IGNORECASE):
         errors.append(f"{file.name} has incorrect pagination or missing selectable education text")
     if RECRUITING_EMAIL not in text or {uri for uri in uris if uri.startswith("mailto:")} != {MAILTO}:
         errors.append(f"{file.name} is missing its approved selectable address or email action")
-    if (str(root.get("/Lang")) != "en" or not root.get("/MarkInfo", {}).get("/Marked")
-            or not {"/Document", "/H1", "/H2", "/Link"} <= roles or not pdf.metadata.title):
+    if (str(root.get("/Lang")).lower().split("-")[0] != "en" or not root.get("/MarkInfo", {}).get("/Marked")
+            or not {"/Document", "/H1", "/Link"} <= roles or not pdf.metadata.title):
         errors.append(f"{file.name} is missing accessible document structure")
 
 

@@ -8,6 +8,7 @@ import shutil
 from collections import defaultdict
 from datetime import date
 from html import escape
+from itertools import groupby
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -16,6 +17,7 @@ ROOT = SOURCE.parent
 ORIGIN = "https://stevendijorio.com"
 CONTENT = json.loads((SOURCE / "content.json").read_text())
 RESOURCES = json.loads((SOURCE / "resources.json").read_text())
+DOCUMENT_READERS = json.loads((SOURCE / "document_readers.json").read_text())
 PERSON = CONTENT["person"]
 RECRUITING_EMAIL = PERSON["recruiting_email"]
 CV = CONTENT["documents"]["cv"]
@@ -49,9 +51,9 @@ def recruiting_link():
     return link(RECRUITING_EMAIL, f"mailto:{RECRUITING_EMAIL}", "text-link recruiting-email")
 
 
-def action(label, url, secondary=False, download=False):
+def action(label, url, secondary=False):
     style = "button button-secondary" if secondary else "button"
-    return link(label, url, style, " download" if download else "")
+    return link(label, url, style)
 
 
 def heading(label, title, intro="", supporting_link=None):
@@ -73,7 +75,7 @@ def navigation(route):
 
 def header(route):
     items = navigation(route)
-    resume = f'<li>{link("Résumé", RESUME["path"], "nav-cv", " download")}</li>'
+    resume = f'<li>{link("Résumé", RESUME["view"], "nav-cv")}</li>'
     contact = f'<li>{link("Contact", "#contact", "")}</li>'
     return f'''<a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
@@ -99,7 +101,7 @@ def footer():
         </div>
         <div class="footer-right">
           <ul class="footer-profiles">
-            <li>{link("Engineering résumé (PDF)", RESUME["path"], "text-link", " download")}</li>
+            <li>{link("Engineering résumé", RESUME["view"])}</li>
             <li>{link("Research CV", "/cv/")}</li>
           </ul>
           {links(other_profiles, "footer-profiles")}
@@ -241,6 +243,7 @@ def home():
     more = "".join(compact_case(*projects[key]) for key in featured["more_projects"])
     paper = next(item for item in CONTENT["publications"] if item["id"] == featured["publication"])
     teaching = next(item for item in CONTENT["experience"] if item["id"] == "ta")
+    clinical = next(item for item in CONTENT["experience"] if item["id"] == "pemrap")
     return f'''<section class="hero-shell" id="hero" aria-labelledby="name">
       <div class="wrap hero">
       <div class="hero-copy" id="about">
@@ -249,7 +252,7 @@ def home():
         <p class="hero-role">{e(PERSON["degree"])} · {e(PERSON["graduation"])}</p>
         <p class="hero-intro">{e(PERSON["intro"])}</p>
         <div class="actions">{action("See engineering projects", "/engineering/")}
-          {action("Engineering résumé (PDF)", RESUME["path"], secondary=True, download=True)}</div>
+          {action("Engineering résumé", RESUME["view"], secondary=True)}</div>
         <p class="hero-project">{link("Analog board and bench tests", "/engineering/#fugaz")}</p>
         {links([{"label": "Research CV", "url": "/cv/"}, *PERSON["profiles"]], "profile-links")}
       </div>
@@ -280,16 +283,16 @@ def home():
     <section class="wrap block home-experience" id="awards" aria-labelledby="home-experience">
       <div class="section-heading"><h2 id="home-experience">Experience</h2>{link("View experience", "/experience/")}</div>
       <div class="compacts home-roles">
-        <div><h3>Engineering teaching</h3><p>{e(teaching["description"])}</p>
+        <div><h3>Engineering teaching</h3><p>{e(teaching["homepage_summary"])}</p>
           {link("Teaching experience", "/experience/#ta")}</div>
-        <div><h3>Clinical research</h3><p>Supported participant recruitment and entered study data in REDCap.</p>
+        <div><h3>Clinical research</h3><p>{e(clinical["homepage_summary"])}</p>
           {link("Clinical research experience", "/experience/#pemrap")}</div>
       </div>
       <p class="experience-link">{link("Research fellowships", "/experience/#fellowships")}</p>
     </section>
     <aside class="wrap home-cv" id="resume" aria-label="Professional documents">
       <h2>Professional documents</h2>
-      <div class="document-actions">{link("Engineering résumé (PDF)", RESUME["path"], "text-link", " download")}
+      <div class="document-actions">{link("Engineering résumé", RESUME["view"])}
         {link("Research CV", "/cv/")}</div>
     </aside>'''
 
@@ -400,7 +403,8 @@ def publications():
             for item in sorted(records, key=lambda item: item["date"], reverse=True)
         )
         sections.append(f'<section class="citation-group"><h2>{e(label)}</h2><div>{citations}</div></section>')
-    return heading("Scholarship", "Publications & presentations", "Peer-reviewed proceedings, conference abstracts, and research posters.") + '<div class="wrap listing">' + "".join(sections) + "</div>"
+    return heading("Scholarship", "Publications & presentations",
+                   "Published proceedings, manuscripts under review, conference abstracts, and research posters.") + '<div class="wrap listing">' + "".join(sections) + "</div>"
 
 
 def scholarly_schema():
@@ -425,12 +429,18 @@ def scholarly_schema():
     return {"@context": "https://schema.org", "@graph": records}
 
 
+def role_details(details):
+    if not details:
+        return ""
+    return '<ul class="role-details">' + "".join(f"<li>{e(detail)}</li>" for detail in details) + "</ul>"
+
+
 def experience():
     timeline = "".join(
         f'''<article class="timeline-item" id="{e(item["id"])}">
           <p class="eyebrow">{e(item["date"])}</p><div>
           <h3>{e(item["title"])}</h3><p class="where">{e(item["organization"])}</p>
-          <p>{e(item["description"])}</p>{links(item["links"])}</div>
+          <p>{e(item["description"])}</p>{role_details(item.get("details"))}{links(item["links"])}</div>
         </article>''' for item in CONTENT["experience"]
     )
     fellowships = "".join(
@@ -449,6 +459,7 @@ def experience():
         <nav class="contents" aria-label="Experience on this page"><p class="eyebrow">On this page</p>{links([
             {"label": "Education", "url": "#education"},
             {"label": "Clinical research", "url": "#pemrap"},
+            {"label": "Engineering teaching", "url": "#ta"},
             {"label": "Research, teaching & service", "url": "#roles"},
             {"label": "Fellowships", "url": "#fellowships"},
             {"label": "Technical competencies", "url": "#competencies"},
@@ -470,14 +481,14 @@ def cv_records(collection, selection):
     return [by_id[identifier] for identifier in CV[selection]]
 
 
-def cv_entry(title, description, meta=""):
+def cv_entry(title, description, meta="", details=None):
     metadata = f'<p class="cv-meta">{e(meta)}</p>' if meta else ""
-    return f'<div class="cv-entry"><h3>{e(title)}</h3>{metadata}<p>{e(description)}</p></div>'
+    return f'<div class="cv-entry"><h3>{e(title)}</h3>{metadata}<p>{e(description)}</p>{role_details(details)}</div>'
 
 
 def cv_role(role):
     meta = " · ".join(role[key] for key in ("organization", "date") if key in role)
-    return cv_entry(role["title"], role["description"], meta)
+    return cv_entry(role["title"], role["description"], meta, role.get("details"))
 
 
 def cv():
@@ -515,9 +526,15 @@ def cv():
       <div class="wrap document-layout">
         <div class="document-card">
           <p>Updated {e(CV["updated"])}</p>
-          <div class="document-actions">
-            {action("Download Research CV (PDF)", CV["path"], download=True)}
-            {link("Engineering résumé (PDF)", RESUME["path"], "text-link", " download")}
+          <div class="document-options">
+            <div>
+              {action("View Research CV", CV["view"])}
+              {link("Download Research CV (PDF)", CV["path"], "text-link", " download")}
+            </div>
+            <div>
+              {action("View engineering résumé", RESUME["view"])}
+              {link("Download engineering résumé (PDF)", RESUME["path"], "text-link", " download")}
+            </div>
           </div>
         </div>
       </div>
@@ -525,6 +542,31 @@ def cv():
         {index}
         <div>{body}</div>
       </div>'''
+
+
+def document_reader(title, document, blocks):
+    def inline(block):
+        return "".join(
+            link(part["text"], part["url"], "") if "url" in part else e(part["text"])
+            for part in block["parts"]
+        )
+
+    body = []
+    for kind, group in groupby(blocks, key=lambda item: item["kind"]):
+        if kind == "bullet":
+            body.append("<ul>" + "".join(f"<li>{inline(block)}</li>" for block in group) + "</ul>")
+        else:
+            tag = {"section": "h2", "entry": "h3"}.get(kind, "p")
+            style = ' class="document-detail"' if kind == "detail" else ""
+            body.extend(f"<{tag}{style}>{inline(block)}</{tag}>" for block in group)
+    return heading(PERSON["name"], title) + f'''
+      <article class="wrap document-reader">
+        <nav class="document-actions" aria-label="Document options">
+          {link("Download PDF", document["path"], "text-link", " download")}
+          {link("All professional documents", "/cv/")}
+        </nav>
+        <div class="document-body">{"".join(body)}</div>
+      </article>'''
 
 
 def review():
@@ -618,6 +660,7 @@ def validate():
 
     check_urls(CONTENT)
     check_urls(RESOURCES)
+    check_urls(DOCUMENT_READERS)
     project_ids = {item["id"] for group in ("engineering", "research") for item in CONTENT[group]}
     selections = CONTENT["featured"]["projects"] + CONTENT["featured"]["more_projects"]
     if len(selections) != len(project_ids) or set(selections) != project_ids:
@@ -640,9 +683,13 @@ def render():
             "engineering", "Engineering projects", engineering_intro,
             {"wearable-sensor": bridge(), "adaptive-toothbrush": strap_revision()},
         )),
-        "/publications/": page("/publications/", "Publications & presentations", "Steven Di Jorio’s published IEEE proceedings paper, END2CANCER abstract, and research posters.", publications(), scholarly_schema()),
+        "/publications/": page("/publications/", "Publications & presentations", "Steven Di Jorio’s published IEEE proceedings paper, spoken-action manuscript under review, conference abstracts, and posters.", publications(), scholarly_schema()),
         "/experience/": page("/experience/", "Experience", "Education, clinical and research experience, fellowships, and technical competencies.", experience()),
-        "/cv/": page("/cv/", "Research CV", "Read Steven Di Jorio’s research CV online or download his research CV and engineering résumé.", cv()),
+        "/cv/": page("/cv/", "Research CV", "View or download Steven Di Jorio’s full research CV and engineering résumé.", cv()),
+        CV["view"]: page(CV["view"], "Full Research CV", "Read Steven Di Jorio’s complete research CV.",
+                         document_reader("Full Research CV", CV, DOCUMENT_READERS["cv"])),
+        RESUME["view"]: page(RESUME["view"], "Engineering Résumé", "Read Steven Di Jorio’s engineering résumé.",
+                             document_reader("Engineering Résumé", RESUME, DOCUMENT_READERS["resume"])),
         "/what_is_beales_sacculi.html": page("/what_is_beales_sacculi.html", "Peribiliary glands & cystic dilation", "An interactive, sourced review of peribiliary glands, cystic dilation, and imaging.", review()),
         "/infographic.html": page("/infographic.html", "Biliary injury in liver transplantation", "A source-linked overview of peribiliary glands and biliary injury after liver transplantation.", overview()),
         "/cystic_dilation_review/": alias(),

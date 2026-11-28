@@ -325,6 +325,25 @@ a:hover { text-decoration-thickness: .13em; }
   border-radius: .28rem;
   background: var(--blue-tint);
 }
+.document-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .85rem 1.1rem;
+}
+.document-options > div {
+  display: grid;
+  justify-items: start;
+  gap: .35rem;
+}
+.document-reader { max-width: 58rem; padding-bottom: 3rem; }
+.document-reader .document-actions { margin-bottom: 1.4rem; }
+.document-body h2 { font-size: clamp(1.55rem, 3vw, 2.15rem); margin: 1.8rem 0 .55rem; }
+.document-body h3 { font-size: 1.1rem; margin: 1rem 0 .35rem; }
+.document-body p, .document-body li { margin-block: .28rem; overflow-wrap: anywhere; }
+.document-body ul { margin-block: .35rem .8rem; padding-inline-start: 1.35rem; }
+.document-detail { font-weight: 650; }
+.role-details { margin: .4rem 0 0; padding-inline-start: 1.3rem; }
+.role-details li + li { margin-top: .25rem; }
 
 .page-heading h1 { overflow-wrap: break-word; }
 

@@ -8,7 +8,7 @@ await mkdir(out + '/audits', {recursive:true});
 const browser = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
 const pages = stage === 'before'
   ? ['/', '/what_is_beales_sacculi.html', '/infographic.html']
-  : ['/', '/research/', '/publications/', '/engineering/', '/experience/', '/cv/', '/what_is_beales_sacculi.html', '/infographic.html', '/CMVInfection.html', '/criticalresilienceunit.html', '/IRI.html', '/allograftrejection.html', '/NASFormation.html', '/DiagnosticSummary.html', '/brawl.stars.html', '/cystic_dilation_review/'];
+  : ['/', '/research/', '/publications/', '/engineering/', '/experience/', '/cv/', '/cv/full/', '/cv/resume/', '/what_is_beales_sacculi.html', '/infographic.html', '/CMVInfection.html', '/criticalresilienceunit.html', '/IRI.html', '/allograftrejection.html', '/NASFormation.html', '/DiagnosticSummary.html', '/brawl.stars.html', '/cystic_dilation_review/'];
 const results = {stage, origin, browser: browser.version(), viewports: [], accessibility: []};
 try {
   for (const width of [320, 375, 390, 768, 1440, 1920]) {

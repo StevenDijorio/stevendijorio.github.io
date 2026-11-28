@@ -27,10 +27,10 @@
     <header class="site-header">
       <div class="wrap header-inner">
         <a class="wordmark" href="/">Steven Di Jorio</a>
-        <nav class="desktop-nav" aria-label="Main"><ul><li><a class="" href="/engineering/">Engineering</a></li><li><a class="" href="/research/" aria-current="page">Research</a></li><li><a class="" href="/experience/">Experience</a></li><li><a class="" href="/publications/">Publications</a></li><li><a class="" href="#contact">Contact</a></li><li><a class="nav-cv" href="/assets/pdfs/steven-di-jorio-engineering-resume.pdf" download>Résumé</a></li></ul></nav>
+        <nav class="desktop-nav" aria-label="Main"><ul><li><a class="" href="/engineering/">Engineering</a></li><li><a class="" href="/research/" aria-current="page">Research</a></li><li><a class="" href="/experience/">Experience</a></li><li><a class="" href="/publications/">Publications</a></li><li><a class="" href="#contact">Contact</a></li><li><a class="nav-cv" href="/cv/resume/">Résumé</a></li></ul></nav>
         <details class="mobile-menu">
           <summary>Menu <span class="menu-icon" aria-hidden="true"></span></summary>
-          <nav aria-label="Main"><ul><li><a class="" href="/engineering/">Engineering</a></li><li><a class="" href="/research/" aria-current="page">Research</a></li><li><a class="" href="/experience/">Experience</a></li><li><a class="" href="/publications/">Publications</a></li><li><a class="" href="#contact">Contact</a></li><li><a class="nav-cv" href="/assets/pdfs/steven-di-jorio-engineering-resume.pdf" download>Résumé</a></li></ul></nav>
+          <nav aria-label="Main"><ul><li><a class="" href="/engineering/">Engineering</a></li><li><a class="" href="/research/" aria-current="page">Research</a></li><li><a class="" href="/experience/">Experience</a></li><li><a class="" href="/publications/">Publications</a></li><li><a class="" href="#contact">Contact</a></li><li><a class="nav-cv" href="/cv/resume/">Résumé</a></li></ul></nav>
         </details>
       </div>
     </header>
@@ -47,7 +47,7 @@
       </header>
       <div class="case-layout">
         <div class="case-main">
-          <h3>My contribution</h3><p>I processed donor bile duct OCT scans, annotated tissue boundaries, and extracted image features. I standardized acquisition metadata, compared adjacent scans, and flagged ambiguous boundaries for review.</p>
+          <h3>My contribution</h3><p>I processed 2,000 donor bile duct OCT scans. I used Python and MATLAB to extract features and ImageJ to mark tissue boundaries for wall-thickness measurements. I standardized acquisition metadata, compared adjacent scans, and flagged ambiguous boundaries for review.</p>
           <div class="case-results" id="bile-duct-oct-results">
             <h3>Outcome and status</h3><p>In 20 donor bile ducts imaged ex vivo, the team reported cystic dilation, periglandular injury, subepithelial edema, and wall thickening. The OCT findings were consistent with confocal microscopy and histology. I presented my work at the CURE Summer Research Symposium and the OU UReCA Showcase.</p><figure class="workflow-figure">
       <figcaption><strong>From OCT scans to tissue findings</strong>Study workflow summarized from the END2CANCER abstract and OU showcase entry.</figcaption>
@@ -79,7 +79,7 @@
       </header>
       <div class="case-layout">
         <div class="case-main">
-          <h3>My contribution</h3><p>I built a reusable Python preprocessing pipeline, evaluated both TensorFlow Lite models on the held-out set, and timed both variants under the same runtime conditions.</p>
+          <h3>My contribution</h3><p>I built the Python preprocessing pipeline and evaluated Float32 and post-training-quantized TensorFlow Lite models on the same 2,758 held-out images. I timed both variants on one Colab CPU thread under matched conditions.</p>
           <div class="case-results" id="edge-imaging-results">
             <h3>Outcome and status</h3><p>Quantization reduced model size by 72.35%. Mean CPU inference time rose from 2.84 to 3.56 ms per image.</p><table class="result-table">
       <caption>TensorFlow Lite comparison on one Colab CPU thread</caption>
@@ -93,7 +93,7 @@
       </figcaption>
     </figure>
           </div>
-          <h3>Context</h3><p>I used a fixed, class-stratified split of the public NIH/NLM malaria cell-image dataset, checked for file-path overlap, and reviewed classification errors with confusion matrices.</p>
+          <h3>Context</h3><p>I used a fixed, class-stratified split of 27,558 NIH/NLM malaria cell images, checked for file-path overlap, and reviewed classification errors with confusion matrices.</p>
 
           <h3>Limitations</h3><p>This was a software-only benchmark in one CPU environment. Embedded hardware latency, power use, and clinical performance require separate evaluation.</p>
         </div>
@@ -110,9 +110,9 @@
       </header>
       <div class="case-layout">
         <div class="case-main">
-          <h3>My contribution</h3><p>I led the spoken-action benchmark design and evaluation, using matched baselines, calibration, risk–coverage analysis, and paired resampling.</p>
+          <h3>My contribution</h3><p>I led experimental design, statistical analysis, and manuscript writing for a three-dataset spoken-action study. I compared spiking models with matched baselines, calibrated confidence on the development set, and used 5,000 paired bootstrap replicates to examine uncertainty.</p>
           <div class="case-results" id="edge-inference-results">
-            <h3>Outcome and status</h3><p>On SLURP, logistic regression on recognized words had lower selective risk than the evaluated spiking approach.</p><ul class="link-list case-result-links"><li><a class="text-link" href="https://github.com/AbielBerhanu/When-Does-a-Spiking-Decision-Core-Help/blob/main/paper1_action/reproduce.md">Spoken-action reproduction instructions</a></li></ul>
+            <h3>Outcome and status</h3><p>On SLURP audio, the apparent spiking advantage disappeared when the baseline matched the spiking model’s leak. For recognized words, logistic regression had lower selective risk than the evaluated spiking model.</p><ul class="link-list case-result-links"><li><a class="text-link" href="https://github.com/AbielBerhanu/When-Does-a-Spiking-Decision-Core-Help/blob/main/paper1_action/reproduce.md">Spoken-action reproduction instructions</a></li></ul>
           </div>
           <h3>Context</h3><p>When evaluating spiking architectures, preprocessing choices and differences in decision rules can obscure which component affects performance. An ECG experiment poses a related challenge because samples from the same patient can be correlated.</p>
           <h3>Spoken-action study team</h3><p>I worked with Abiel M. Berhanu, Sarah Sharif, and Yaser Banad on the controlled spoken-action study.</p><h3>ECG edge inference</h3><p>I contributed to an evaluation with patient-grouped ECG recordings and simulated inference deadlines.</p><h3>IEEE proceedings</h3><p>I coauthored a separate comparative study of neuromorphic hardware for edge intelligence.</p>
@@ -121,7 +121,7 @@
         <aside class="case-evidence">
           <h3>Methods &amp; tools</h3>
           <ul class="method-list"><li>Matched baselines</li><li>Calibration</li><li>Paired resampling</li><li>Patient-grouped evaluation</li></ul>
-          <h3>Sources &amp; related work</h3><ul class="link-list"><li><a class="text-link" href="/publications/#neuromorphic-hardware">Published IEEE proceedings paper</a></li></ul>
+          <h3>Sources &amp; related work</h3><ul class="link-list"><li><a class="text-link" href="/publications/#spoken-action-under-review">AIxDKE 2027 manuscript under review</a></li><li><a class="text-link" href="/publications/#neuromorphic-hardware">Published IEEE proceedings paper</a></li></ul>
         </aside>
       </div>
     </article></div>
@@ -135,7 +135,7 @@
         </div>
         <div class="footer-right">
           <ul class="footer-profiles">
-            <li><a class="text-link" href="/assets/pdfs/steven-di-jorio-engineering-resume.pdf" download>Engineering résumé (PDF)</a></li>
+            <li><a class="text-link" href="/cv/resume/">Engineering résumé</a></li>
             <li><a class="text-link" href="/cv/">Research CV</a></li>
           </ul>
           <ul class="footer-profiles"><li><a class="text-link" href="https://github.com/StevenDijorio">GitHub</a></li><li><a class="text-link" href="https://scholar.google.com/citations?user=Hxj1rXIAAAAJ&amp;hl=en">Google Scholar</a></li></ul>

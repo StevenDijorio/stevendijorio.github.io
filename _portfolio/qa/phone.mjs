@@ -7,7 +7,7 @@ await mkdir(out, {recursive:true});
 const browser = await chromium.launch({channel:'chrome'});
 const checks = [];
 const sizes = [[320,568],[375,812],[390,844],[430,932]];
-const routes = ['/', '/research/', '/publications/', '/engineering/', '/experience/', '/cv/', '/what_is_beales_sacculi.html', '/CMVInfection.html'];
+const routes = ['/', '/research/', '/publications/', '/engineering/', '/experience/', '/cv/', '/cv/full/', '/cv/resume/', '/what_is_beales_sacculi.html', '/CMVInfection.html'];
 try {
   for (const [width,height] of sizes) {
     const context = await browser.newContext({viewport:{width,height}, deviceScaleFactor:2, isMobile:true,

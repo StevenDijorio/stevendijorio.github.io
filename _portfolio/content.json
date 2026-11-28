@@ -28,34 +28,39 @@
     "cv": {
       "updated": "November 2026",
       "path": "/assets/pdfs/steven-di-jorio-cv.pdf",
+      "view": "/cv/full/",
+      "pages": 4,
       "modified": "2026-11-28",
       "research": [
         {
           "title": "Undergraduate Researcher",
           "organization": "INQUIRE Lab",
-          "description": "Design and evaluate analog spiking-neuron circuits, compare bench measurements with simulations, and develop controlled computational benchmarks for edge inference."
+          "description": "Design and bench-test analog spiking-neuron circuits and compare measured waveforms with simulations. Led experimental design, statistical analysis, and manuscript writing for the spoken-action study."
         },
         {
           "title": "Provost’s Summer UReCA Fellow",
           "organization": "INQUIRE Lab",
           "date": "Summer 2026",
-          "description": "Built a reproducible Python preprocessing pipeline for public microscopy images and evaluated TensorFlow Lite model quantization under matched CPU benchmark conditions."
+          "description": "Built a reproducible Python preprocessing pipeline for 27,558 microscopy images. Benchmarked Float32 and quantized TensorFlow Lite models on 2,758 held-out images under matched CPU conditions."
         },
         {
           "title": "CURE Research Fellow",
           "organization": "Tang Biophotonic Imaging Lab",
           "date": "Summer 2025",
-          "description": "Processed and annotated donor bile duct optical coherence tomography scans, reviewed acquisition metadata, and extracted tissue features. Presented at the CURE symposium and OU UReCA Showcase."
+          "description": "Processed 2,000 OCT scans from 20 donor bile ducts, annotated tissue boundaries for wall-thickness measurements, and extracted image features. Presented at the CURE symposium and OU UReCA Showcase."
         }
       ],
       "publication_ids": [
         "neuromorphic-hardware",
+        "spoken-action-under-review",
         "end2cancer-abstract",
         "oct-cure-poster"
       ],
       "experience_ids": [
         "pemrap",
         "ta",
+        "engineering-mentor",
+        "prosthetics-club",
         "hospice",
         "camp"
       ],
@@ -63,6 +68,8 @@
     },
     "resume": {
       "path": "/assets/pdfs/steven-di-jorio-engineering-resume.pdf",
+      "view": "/cv/resume/",
+      "pages": 1,
       "updated": "November 2026",
       "modified": "2026-11-28"
     }
@@ -74,7 +81,7 @@
       "affiliation": "Tang Biophotonic Imaging Lab · CURE Fellowship",
       "summary": "I processed and annotated optical coherence tomography scans and flagged ambiguous tissue boundaries for review.",
       "context": "Bile duct injury can complicate liver transplantation. Optical coherence tomography (OCT) captures cross-sectional images of tissue, giving the research team a way to study microstructural changes before comparing them with reference methods.",
-      "contribution": "I processed donor bile duct OCT scans, annotated tissue boundaries, and extracted image features. I standardized acquisition metadata, compared adjacent scans, and flagged ambiguous boundaries for review.",
+      "contribution": "I processed 2,000 donor bile duct OCT scans. I used Python and MATLAB to extract features and ImageJ to mark tissue boundaries for wall-thickness measurements. I standardized acquisition metadata, compared adjacent scans, and flagged ambiguous boundaries for review.",
       "methods": [
         "Optical coherence tomography",
         "Python",
@@ -120,8 +127,8 @@
       "title": "Model quantization for portable imaging",
       "affiliation": "INQUIRE Lab · Provost’s Summer UReCA Fellowship",
       "summary": "I built a Python preprocessing pipeline and benchmarked two TensorFlow Lite classifiers on the same held-out images.",
-      "context": "I used a fixed, class-stratified split of the public NIH/NLM malaria cell-image dataset, checked for file-path overlap, and reviewed classification errors with confusion matrices.",
-      "contribution": "I built a reusable Python preprocessing pipeline, evaluated both TensorFlow Lite models on the held-out set, and timed both variants under the same runtime conditions.",
+      "context": "I used a fixed, class-stratified split of 27,558 NIH/NLM malaria cell images, checked for file-path overlap, and reviewed classification errors with confusion matrices.",
+      "contribution": "I built the Python preprocessing pipeline and evaluated Float32 and post-training-quantized TensorFlow Lite models on the same 2,758 held-out images. I timed both variants on one Colab CPU thread under matched conditions.",
       "methods": [
         "Python",
         "TensorFlow Lite",
@@ -170,19 +177,23 @@
       "affiliation": "INQUIRE Lab · Undergraduate research",
       "summary": "I led a spoken-action evaluation with matched baselines and contributed to a separate ECG inference study.",
       "context": "When evaluating spiking architectures, preprocessing choices and differences in decision rules can obscure which component affects performance. An ECG experiment poses a related challenge because samples from the same patient can be correlated.",
-      "contribution": "I led the spoken-action benchmark design and evaluation, using matched baselines, calibration, risk–coverage analysis, and paired resampling.",
+      "contribution": "I led experimental design, statistical analysis, and manuscript writing for a three-dataset spoken-action study. I compared spiking models with matched baselines, calibrated confidence on the development set, and used 5,000 paired bootstrap replicates to examine uncertainty.",
       "methods": [
         "Matched baselines",
         "Calibration",
         "Paired resampling",
         "Patient-grouped evaluation"
       ],
-      "outcome": "On SLURP, logistic regression on recognized words had lower selective risk than the evaluated spiking approach.",
+      "outcome": "On SLURP audio, the apparent spiking advantage disappeared when the baseline matched the spiking model’s leak. For recognized words, logistic regression had lower selective risk than the evaluated spiking model.",
       "limit": "These evaluations address specific datasets and timing assumptions. Performance in prospective or hardware-in-the-loop settings requires separate evaluation.",
       "links": [
         {
           "label": "Study code, predictions and result tables",
           "url": "https://github.com/AbielBerhanu/When-Does-a-Spiking-Decision-Core-Help"
+        },
+        {
+          "label": "AIxDKE 2027 manuscript under review",
+          "url": "/publications/#spoken-action-under-review"
         },
         {
           "label": "Published IEEE proceedings paper",
@@ -219,7 +230,7 @@
       "affiliation": "INQUIRE Lab · ART InTRO Fellowship",
       "summary": "I designed and assembled a Zener-clamped analog spiking-neuron board.",
       "context": "The comparison examined the firing behavior of a research circuit for event-driven computation.",
-      "contribution": "I designed and assembled the circuit board, bench-tested it with an oscilloscope and function generator, and compared the measured waveforms with NGSpice and COMSOL simulations. I analyzed spike trains in Python and MATLAB.",
+      "contribution": "I designed and assembled the PCB with an RC integrator, comparator, and Zener clamp. I modeled firing threshold and timing in NGSpice and COMSOL, drove the board with a function generator, captured output on an oscilloscope, and extracted spike-train metrics in Python and MATLAB for comparison.",
       "methods": [
         "Analog circuit design",
         "PCB assembly",
@@ -262,7 +273,7 @@
       "affiliation": "University of Oklahoma · Biomedical instrumentation",
       "summary": "I built the team’s Wheatstone bridge and used Arduino Uno voltage readings to investigate bridge imbalance.",
       "context": "The team explored using a stretch sensor to detect changes in circumference, which required conditioning a small resistance change for readout on a microcontroller.",
-      "contribution": "I built the team’s Wheatstone-bridge sensor circuit and used Arduino Uno serial voltage readings to troubleshoot bridge imbalance.",
+      "contribution": "I breadboarded the team’s Wheatstone bridge and used Arduino Uno serial output to compare the sensor and reference voltages while troubleshooting bridge imbalance.",
       "methods": [
         "Wheatstone bridge",
         "Stretch sensing",
@@ -306,21 +317,29 @@
       "id": "adaptive-toothbrush",
       "title": "Adaptive toothbrush holder",
       "affiliation": "University of Oklahoma · Senior design",
-      "summary": "I documented requirements and compared three designs for an assistive toothbrush holder.",
+      "summary": "I modeled a three-jaw toothbrush clamp in SolidWorks and 3D-printed prototype components for a head-supported assistive device.",
       "context": "The capstone team explored an adaptive toothbrush holder, with design decisions shaped by fit, adjustability, and ease of use.",
-      "contribution": "I documented requirements, compared three concepts with a weighted decision matrix, and used fit checks to inform a crown-strap revision.",
+      "contribution": "I designed SolidWorks parts and assemblies for the adjustable toothbrush clamp, including the threaded frame, rotating adjustment collar, and jaw hardware. I prepared 3MF build plates for the Fab Lab and 3D-printed prototype components. I also documented requirements for users with limited grip, scored three concepts, and fit-tested a head-mounted mock-up with my team.",
       "methods": [
         "Requirements",
         "Concept selection",
-        "CAD",
-        "Physical prototyping",
+        "SolidWorks parts and assemblies",
+        "3MF print preparation",
+        "3D printing",
+        "Design failure mode analysis",
         "Fit checks"
       ],
       "outcome": "The team chose head support after the mock-up suggested it could reduce grip demands and benchmarking found several similar glove designs already on the market. The fit checks exposed headband slippage and forehead pressure. The team added a front-to-back crown strap to improve stability.",
       "limit": "Fit checks informed development. Formal device verification, compliance testing, and user validation would be separate steps.",
       "links": [],
-      "card_result": "The team chose head support after mock-up and market checks, then added a crown strap after fit testing.",
+      "card_result": "The team selected head support and added a crown strap after fit checks revealed slippage and forehead pressure.",
       "evidence_label": "Design decision and fit checks",
+      "related": [
+        {
+          "title": "Fabrication and test planning",
+          "description": "I prepared revised print files for the clamp hardware and documented potential failures such as brush pull-out and incomplete engagement at the flexible arm. I proposed wet and dry grip checks, connector pull checks, and repeated clamp cycling."
+        }
+      ],
       "result_table": {
         "caption": "Team concept screening scores",
         "columns": ["Concept", "Score out of 5"],
@@ -361,6 +380,27 @@
         }
       ],
       "pages": "157–161"
+    },
+    {
+      "id": "spoken-action-under-review",
+      "type": "Conference manuscripts under review",
+      "title": "When Does a Spiking Decision Core Help? A Controlled Study of Spoken Action Selection",
+      "authors": [
+        "Steven Di Jorio",
+        "Abiel M. Berhanu",
+        "Sarah Sharif",
+        "Yaser Banad"
+      ],
+      "person-author": "Steven Di Jorio",
+      "venue": "IEEE AIxDKE 2027",
+      "date": "2027",
+      "details": "Manuscript under review",
+      "links": [
+        {
+          "label": "Study summary and code",
+          "url": "/research/#edge-inference"
+        }
+      ]
     },
     {
       "id": "end2cancer-abstract",
@@ -459,7 +499,11 @@
       "title": "Student Research Associate",
       "organization": "Oklahoma Children’s Hospital OU Health · PEMRaP",
       "date": "Fall 2026",
-      "description": "Supported pediatric emergency medicine research through participant recruitment discussions, explanations of study objectives and expectations, and entry of study data in REDCap.",
+      "description": "Recruited 18 of 20 prospective participants I approached in the pediatric emergency department, explained what participation involved, and entered recruitment and study data in REDCap.",
+      "details": [
+        "Tracked recruitment patterns and shared observations with research staff on when to approach families given department workflow and patient acuity."
+      ],
+      "homepage_summary": "Recruited 18 of 20 prospective participants approached and entered study data in REDCap.",
       "links": [
         {
           "label": "OU undergraduate clinical research program",
@@ -471,8 +515,8 @@
       "id": "inquire",
       "title": "Undergraduate Researcher",
       "organization": "INQUIRE Lab · University of Oklahoma",
-      "date": "Current",
-      "description": "Work across analog neuromorphic circuits and computational evaluation for edge inference.",
+      "date": "August 2025–present",
+      "description": "Designed and bench-tested an analog spiking-neuron PCB, modeled its firing threshold and timing, and compared oscilloscope traces with simulations. Led experimental design, statistical analysis, and writing for a three-dataset spoken-action study.",
       "links": [
         {
           "label": "Research portfolio",
@@ -489,7 +533,7 @@
       "title": "CURE Research Fellow",
       "organization": "Tang Biophotonic Imaging Lab · OU Health Stephenson Cancer Center",
       "date": "Summer 2025",
-      "description": "Worked on OCT image processing and annotation for transplant imaging and presented the bile duct work at two university research events.",
+      "description": "Processed 2,000 OCT scans from 20 donor bile ducts, extracted tissue features, and annotated boundaries for wall-thickness measurements. In a separate cardiac project, annotated the atrioventricular node in 500 OCT scans. Presented the bile duct work at two University of Oklahoma research events.",
       "links": [
         {
           "label": "OCT project",
@@ -502,7 +546,29 @@
       "title": "Undergraduate Teaching Assistant",
       "organization": "Gallogly College of Engineering · University of Oklahoma",
       "date": "August 2025–present",
-      "description": "Coach engineering students on design documentation, CAD prototypes, test planning, and technical presentations.",
+      "description": "Support students across three engineering courses through written feedback, design coaching, and classroom instruction.",
+      "homepage_summary": "Support 58 students with engineering reports and presentations, and coach design teams through CAD revisions, prototype troubleshooting, and test plans.",
+      "details": [
+        "ENGR 1413 · Support 58 students with feedback on technical reports and presentations.",
+        "ENGR 1421 · Coach design teams on CAD revisions, prototype troubleshooting, and test plans.",
+        "ENGR 2002 · Helped teach professional communication and engineering ethics in a 40-student section in spring 2026."
+      ],
+      "links": []
+    },
+    {
+      "id": "engineering-mentor",
+      "title": "Engineering Student Mentor",
+      "organization": "Gallogly College of Engineering · University of Oklahoma",
+      "date": "August 2025–present",
+      "description": "Mentored 12 first-year engineering students on research and industry opportunities. Led small-group discussions on teamwork, time management, and engineering ethics.",
+      "links": []
+    },
+    {
+      "id": "prosthetics-club",
+      "title": "Co-founder and Outreach Chair",
+      "organization": "OU Prosthetics Club",
+      "date": "2025",
+      "description": "Connected students with prosthetics manufacturers and rehabilitation clinics to identify projects and guest speakers.",
       "links": []
     },
     {
@@ -510,7 +576,7 @@
       "title": "Hospice Care Assistant and Volunteer",
       "organization": "Gospel of Life Disciples + Dwellings",
       "date": "August 2024–May 2026",
-      "description": "Provided supervised patient support and relayed family questions to care staff, including during overnight shifts.",
+      "description": "Assisted with vital signs, feeding, and repositioning under supervision. Provided bedside companionship and relayed family questions to clinical staff, including on overnight shifts.",
       "links": []
     },
     {
@@ -518,7 +584,7 @@
       "title": "Volunteer Camp Counselor",
       "organization": "No Limits Neuromuscular Camp",
       "date": "Summer 2026",
-      "description": "Provided one-on-one support for a camper with limited mobility.",
+      "description": "Completed 200 hours of counselor training and residential service, including two days of condition-specific training. Provided one-on-one support with daily activities for a camper with limited mobility.",
       "links": []
     }
   ],
@@ -526,7 +592,7 @@
     {
       "title": "ART InTRO Fellowship",
       "date": "Announced 2026",
-      "description": "Proposal to adapt an analog spiking-neuron circuit for low-power neuroprosthetic applications.",
+      "description": "Awarded for a proposal to adapt a bench-tested analog spiking-neuron circuit for low-power neuroprosthetic applications.",
       "link": {
         "label": "Lab announcement",
         "url": "https://inquirelab.ai/news/steven-di-jorio-awarded-art-intro-fellowship-b2fa5f07"
@@ -535,7 +601,7 @@
     {
       "title": "Provost’s Summer UReCA Fellowship",
       "date": "Summer 2026",
-      "description": "Model quantization and benchmarking for portable biomedical imaging.",
+      "description": "Ran a ten-week project on model quantization for portable imaging. Measured the trade-off between model size and single-thread CPU latency on a fixed test set.",
       "link": {
         "label": "Imaging benchmark",
         "url": "/research/#edge-imaging"
@@ -544,7 +610,7 @@
     {
       "title": "Cancer Undergraduate Research Experience (CURE) Fellowship",
       "date": "Summer 2025",
-      "description": "Optical coherence tomography research with the Tang Lab.",
+      "description": "Processed and annotated donor bile duct OCT scans and presented the transplant imaging study at the CURE symposium and OU showcase.",
       "link": {
         "label": "OU program feature",
         "url": "https://ou.edu/news/articles/2025/october/undergrad-research-program-nih-grant"
