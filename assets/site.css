@@ -199,6 +199,7 @@ a:hover { text-decoration-thickness: .13em; }
 .site-footer { margin-top: 1rem; background: #e8edf8; border-top: 1px solid #dce3f3; }
 .footer-inner { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; padding-block: 2.6rem; }
 .footer-inner h2 { margin: .28rem 0 .5rem; font-size: clamp(1.8rem, 3.5vw, 2.45rem); }
+.footer-email { margin: 0 0 .4rem; overflow-wrap: anywhere; }
 .footer-right p { margin-top: .25rem; color: var(--muted); font-size: .875rem; }
 .footer-profiles { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
 .footer-profiles a { white-space: nowrap; }
@@ -246,6 +247,7 @@ a:hover { text-decoration-thickness: .13em; }
 .result-table th, .result-table td { padding: .45rem .55rem; border-bottom: 1px solid var(--line); text-align: right; }
 .result-table thead { background: var(--blue-tint); color: var(--ink); }
 .result-table th:first-child { text-align: left; }
+.case-result-links { margin-top: .85rem; }
 .result-note, .citation-doi { margin-top: .5rem; color: var(--muted); font-size: .9rem; }
 .citation-doi span { overflow-wrap: anywhere; }
 .citation-action { display: inline-flex; align-items: center; min-height: 2.75rem; }
@@ -415,6 +417,7 @@ a:hover { text-decoration-thickness: .13em; }
   .result-table { table-layout: fixed; font-size: .875rem; }
   .result-table th, .result-table td { padding-inline: .3rem; }
   .result-table th:first-child { width: 29%; }
+  .result-table th:first-child:nth-last-child(2) { width: 64%; }
   .result-table thead th { overflow-wrap: anywhere; }
   .home-cv { align-items: flex-start; flex-direction: column; }
   .document-card { flex-wrap: wrap; }

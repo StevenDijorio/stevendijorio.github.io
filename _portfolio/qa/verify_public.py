@@ -9,8 +9,13 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
+from pypdf import PdfReader
+
 ORIGIN = "https://stevendijorio.com"
 ARCHIVE = {"/brawl.stars.html", "/cystic_dilation_review/"}
+CONTENT = json.loads((Path(__file__).resolve().parents[1] / "content.json").read_text())
+RECRUITING_EMAIL = CONTENT["person"]["recruiting_email"]
+MAILTO = f"mailto:{RECRUITING_EMAIL}"
 KEY_PATTERN = re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"
                          r"gh[pousr]_[A-Za-z0-9]{30,}|sk-(?:proj-)?[A-Za-z0-9]{40,}|AKIA[A-Z0-9]{16}")
 EMAIL_PATTERN = re.compile(r"(?<![\w.])[\w.!#$%&'*+/=?^`{|}~-]+@[\w.-]+\.[A-Za-z]{2,}(?![\w.])")
@@ -18,10 +23,12 @@ PHONE_PATTERN = re.compile(
     r"(?<![\w.])(?:\+?1[ .-]?)?(?:(?:\([2-9][0-9]{2}\)[ .-]?|[2-9][0-9]{2}[ .-])[0-9]{3}[ .-][0-9]{4}"
     r"|[2-9][0-9]{2}[2-9][0-9]{6})(?![\w.])"
 )
-PUBLIC_PDFS = {
-    "assets/pdfs/steven-di-jorio-cv.pdf",
-    "assets/pdfs/steven-di-jorio-engineering-resume.pdf",
+DOCUMENT_PAGES = {
+    CONTENT["documents"]["cv"]["path"].lstrip("/"): 2,
+    CONTENT["documents"]["resume"]["path"].lstrip("/"): 1,
 }
+QUANTIZATION_POSTER = "assets/pdfs/di-jorio-quantization-poster.pdf"
+PUBLIC_PDFS = {*DOCUMENT_PAGES, QUANTIZATION_POSTER}
 ALLOWED_SUFFIXES = {".html", ".xml", ".txt", ".css", ".js", ".woff2", ".pdf", ".avif", ".webp", ".png", ".jpg"}
 
 
@@ -50,6 +57,51 @@ def route(path):
     return name.removesuffix("index.html") if path.name == "index.html" else name
 
 
+def pdf_roles(item):
+    item = item.get_object()
+    if isinstance(item, list):
+        for child in item:
+            yield from pdf_roles(child)
+    elif isinstance(item, dict):
+        if "/S" in item:
+            yield item["/S"]
+        if "/K" in item:
+            yield from pdf_roles(item["/K"])
+
+
+def private_contact(text):
+    return set(EMAIL_PATTERN.findall(text)) - {RECRUITING_EMAIL} or PHONE_PATTERN.search(text)
+
+
+def verify_pdf(file, expected_pages, errors):
+    pdf = PdfReader(file)
+    root = pdf.trailer["/Root"]
+    text = "\n".join(page.extract_text() for page in pdf.pages)
+    uris = set()
+    for page in pdf.pages:
+        for ref in page.get("/Annots", []):
+            uri = ref.get_object().get("/A", {}).get("/URI")
+            if uri:
+                uris.add(uri)
+    if private_contact(text + "\n" + "\n".join(uris) + str(pdf.metadata)) or KEY_PATTERN.search(text):
+        errors.append(f"Unexpected direct contact or credential in {file.name}")
+    if pdf.attachments or root.get("/OpenAction") or root.get("/AA"):
+        errors.append(f"Unexpected attachments or automatic actions in {file.name}")
+    if expected_pages is None:
+        if len(pdf.pages) != 1 or "Quantization for Portable Biomedical Imaging" not in text:
+            errors.append(f"{file.name} is missing the approved poster content")
+        return
+    tree = root.get("/StructTreeRoot")
+    roles = set(pdf_roles(tree)) if tree else set()
+    if len(pdf.pages) != expected_pages or "Expected May 2027" not in text:
+        errors.append(f"{file.name} has incorrect pagination or missing selectable education text")
+    if RECRUITING_EMAIL not in text or {uri for uri in uris if uri.startswith("mailto:")} != {MAILTO}:
+        errors.append(f"{file.name} is missing its approved selectable address or email action")
+    if (str(root.get("/Lang")) != "en" or not root.get("/MarkInfo", {}).get("/Marked")
+            or not {"/Document", "/H1", "/H2", "/Link"} <= roles or not pdf.metadata.title):
+        errors.append(f"{file.name} is missing accessible document structure")
+
+
 def verify(root):
     errors = []
     external = set()
@@ -67,13 +119,15 @@ def verify(root):
             pdfs.append(relative.as_posix())
             if not file.read_bytes().startswith(b"%PDF-"):
                 errors.append(f"Invalid PDF header {relative}")
+            elif relative.as_posix() in PUBLIC_PDFS:
+                verify_pdf(file, DOCUMENT_PAGES.get(relative.as_posix()), errors)
         if file.suffix in {".xml", ".txt", ".html", ".css", ".js"}:
             contents = file.read_text()
             if KEY_PATTERN.search(contents):
                 errors.append(f"Credential-like token in {relative}")
             if file.suffix == ".html":
-                if EMAIL_PATTERN.search(contents) or PHONE_PATTERN.search(contents):
-                    errors.append(f"Direct contact information in {relative}")
+                if private_contact(contents):
+                    errors.append(f"Unexpected direct contact in {relative}")
                 documents[route(relative)] = Document(contents)
 
     if set(pdfs) != PUBLIC_PDFS:
@@ -86,6 +140,11 @@ def verify(root):
         errors.append("Missing sitemap directive in robots.txt")
 
     for address, doc in documents.items():
+        if address == "/brawl.stars.html":
+            if "/#contact" not in doc.navigation:
+                errors.append(f"{address} is missing its portfolio contact link")
+        elif doc.navigation.count(MAILTO) != 1:
+            errors.append(f"{address} must expose one approved email action")
         if len(doc.ids) != len(set(doc.ids)):
             errors.append(f"{address} contains duplicate IDs")
         if address not in ARCHIVE:
@@ -100,7 +159,8 @@ def verify(root):
         for raw in doc.navigation:
             parsed = urlsplit(raw)
             if parsed.scheme in {"mailto", "tel", "sms"}:
-                errors.append(f"{address} contains a direct contact link")
+                if raw != MAILTO:
+                    errors.append(f"{address} contains an unapproved direct contact link")
                 continue
             if parsed.scheme or parsed.netloc:
                 external.add(raw)

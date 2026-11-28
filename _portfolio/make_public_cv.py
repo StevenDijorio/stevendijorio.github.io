@@ -2,38 +2,48 @@
 """Create the public CV or engineering résumé from selected portfolio records."""
 
 import argparse
-import os
-from datetime import datetime, timezone
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
 
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
-from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer
+from build import CONTENT, CV, ORIGIN, PERSON, RECRUITING_EMAIL, RESUME, ROOT, cv_records, e
 
-from build import CONTENT, CV, ORIGIN, PERSON, RESUME, ROOT, cv_records, e
-
-INK = colors.HexColor("#172136")
-BODY = colors.HexColor("#344057")
-BLUE = colors.HexColor("#263da7")
-LINE = colors.HexColor("#c9d1e4")
-
-STYLES = {
-    "name": ParagraphStyle("name", fontName="Times-Roman", fontSize=31, leading=35, textColor=INK),
-    "label": ParagraphStyle("label", fontName="Helvetica-Bold", fontSize=10, leading=13, textColor=BLUE),
-    "section": ParagraphStyle("section", fontName="Helvetica-Bold", fontSize=12, leading=15, spaceBefore=15, spaceAfter=5,
-                              textColor=BLUE, keepWithNext=True),
-    "entry": ParagraphStyle("entry", fontName="Helvetica-Bold", fontSize=10.6, leading=14, textColor=INK,
-                            spaceBefore=6, spaceAfter=1, keepWithNext=True),
-    "body": ParagraphStyle("body", fontName="Helvetica", alignment=TA_LEFT, fontSize=10.1, leading=14.5,
-                           textColor=BODY, spaceAfter=3, splitLongWords=False),
+STYLES = """
+@page { size: letter; margin: 49pt 59pt 56pt; }
+@page cv {
+    @bottom-left {
+        content: "Steven Di Jorio  |  Curriculum vitae";
+        font: 8.5pt Helvetica, Arial, sans-serif; color: #344057;
+    }
+    @bottom-right {
+        content: counter(page);
+        font: 8.5pt Helvetica, Arial, sans-serif; color: #344057;
+    }
 }
+@page resume { margin-top: 43pt; margin-bottom: 45pt; }
+html { print-color-adjust: exact; }
+body { margin: 0; color: #344057; font: 10.1pt/14.5pt Helvetica, Arial, sans-serif; }
+main.cv { page: cv; }
+main.resume { page: resume; }
+.name { font: 31pt/35pt "Times New Roman", serif; color: #172136; margin: 0; }
+.label { font-size: 10pt; font-weight: bold; line-height: 13pt; color: #263da7; margin: 0 0 4pt; }
+.resume .label { margin-bottom: 0; }
+.section { color: #263da7; font-size: 12pt; line-height: 15pt; margin: 15pt 0 5pt; break-after: avoid; }
+.entry { color: #172136; font-size: 10.6pt; line-height: 14pt; margin: 6pt 0 1pt; break-after: avoid; }
+.body { margin: 0 0 3pt; orphans: 2; widows: 2; }
+a { color: #263da7; text-decoration: underline; }
+.new-page { break-before: page; }
+"""
+
+TAGS = {"name": "h1", "section": "h2", "entry": "h3"}
 
 story = []
 
 
 def add(text, style="body"):
-    story.append(Paragraph(text, STYLES[style]))
+    tag = TAGS.get(style, "p")
+    story.append(f'<{tag} class="{style}">{text}</{tag}>')
 
 
 def section(title):
@@ -46,27 +56,45 @@ def item(title, description):
 
 
 def web(label, url):
-    return f'<link href="{e(url)}" color="#263da7">{e(label)}</link>'
+    return f'<a href="{e(url)}">{e(label)}</a>'
 
 
-def page_footer(canvas, doc):
-    canvas.saveState()
-    canvas.setStrokeColor(LINE)
-    canvas.line(53, 42, letter[0] - 53, 42)
-    canvas.setFillColor(BODY)
-    canvas.setFont("Helvetica", 8.5)
-    canvas.drawString(53, 28, f'{PERSON["name"]}  |  Curriculum vitae')
-    canvas.drawRightString(letter[0] - 53, 28, str(doc.page))
-    canvas.restoreState()
+def contact(*links):
+    email = web(RECRUITING_EMAIL, f"mailto:{RECRUITING_EMAIL}")
+    add(" | ".join((web("stevendijorio.com", ORIGIN), email, *links)))
 
 
-def make_cv():
+def print_pdf(chrome, document, title, edition):
+    output = ROOT / document["path"].lstrip("/")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    body = "\n".join(story)
+    html = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{e(title)}</title>
+<style>{STYLES}</style></head><body><main class="{edition}">
+{body}
+</main></body></html>'''
+    with tempfile.TemporaryDirectory(prefix="portfolio-pdf-") as temp:
+        directory = Path(temp)
+        source = directory / "document.html"
+        candidate = directory / "document.pdf"
+        source.write_text(html, encoding="utf-8")
+        run = subprocess.run(
+            [chrome, "--headless", "--disable-gpu", "--no-first-run",
+             "--disable-background-networking", "--export-tagged-pdf", "--no-pdf-header-footer",
+             f"--user-data-dir={directory / 'chrome'}", f"--print-to-pdf={candidate}", source.as_uri()],
+            capture_output=True, text=True, timeout=45,
+        )
+        if run.returncode or not candidate.is_file():
+            raise RuntimeError(f"Chrome failed to create the tagged PDF: {run.stderr}")
+        shutil.copyfile(candidate, output)
+    print(output.relative_to(ROOT))
+
+
+def make_cv(chrome):
     story.clear()
-    os.environ["SOURCE_DATE_EPOCH"] = str(int(datetime.fromisoformat(CV["modified"]).replace(tzinfo=timezone.utc).timestamp()))
     add(e(PERSON["name"]), "name")
     add("CURRICULUM VITAE", "label")
-    story.append(Spacer(1, 5))
-    add(f'{web("stevendijorio.com", ORIGIN)}  |  Updated {e(CV["updated"])}')
+    contact(f'Updated {e(CV["updated"])}')
     section("Education")
     item(PERSON["institution"], f'{PERSON["degree"]} · {PERSON["minor"]}. {PERSON["graduation"]}.')
     section("Research experience")
@@ -80,9 +108,8 @@ def make_cv():
         add(f'{byline}. {e(record["venue"])}. {e(record["details"])}.')
         add(web(record["doi"], record["links"][0]["url"]) if "doi" in record else web(record["links"][0]["label"], record["links"][0]["url"]))
 
-    story.append(PageBreak())
-    add(e(PERSON["name"]), "name")
-    add("CURRICULUM VITAE", "label")
+    story.append(f'<div class="new-page" aria-hidden="true"><p class="name">{e(PERSON["name"])}</p>'
+                 '<p class="label">CURRICULUM VITAE</p></div>')
     section("Selected engineering projects")
     for project in CONTENT["engineering"]:
         item(project["title"], project["contribution"])
@@ -95,18 +122,11 @@ def make_cv():
     section("Selected methods and tools")
     add(e(CV["methods"]))
 
-    output = ROOT / CV["path"].lstrip("/")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    SimpleDocTemplate(
-        str(output), pagesize=letter, leftMargin=53, rightMargin=53, topMargin=49, bottomMargin=56,
-        title=f'{PERSON["name"]} - Public Curriculum Vitae', author=PERSON["name"], invariant=1,
-    ).build(story, onFirstPage=page_footer, onLaterPages=page_footer)
-    print(output.relative_to(ROOT))
+    print_pdf(chrome, CV, f'{PERSON["name"]} - Public Curriculum Vitae', "cv")
 
 
-def make_resume():
+def make_resume(chrome):
     story.clear()
-    os.environ["SOURCE_DATE_EPOCH"] = str(int(datetime.fromisoformat(RESUME["modified"]).replace(tzinfo=timezone.utc).timestamp()))
     projects = {item["id"]: item for group in ("research", "engineering") for item in CONTENT[group]}
     teaching = next(item for item in CONTENT["experience"] if item["id"] == "ta")
     paper = cv_records("publications", "publication_ids")[0]
@@ -114,7 +134,7 @@ def make_resume():
 
     add(e(PERSON["name"]), "name")
     add("ENGINEERING RÉSUMÉ", "label")
-    add(f'{web("stevendijorio.com", ORIGIN)}  |  {web(profile["label"], profile["url"])}')
+    contact(web(profile["label"], profile["url"]))
     section("Education")
     item(PERSON["institution"], f'{PERSON["degree"]} · {PERSON["minor"]} · {PERSON["graduation"]}')
 
@@ -128,8 +148,8 @@ def make_resume():
     add(project_text(oct_case, "/research/", include_result=True))
 
     section("Engineering design projects")
-    for identifier in ("wearable-sensor", "adaptive-toothbrush"):
-        add(project_text(projects[identifier], "/engineering/"))
+    add(project_text(projects["wearable-sensor"], "/engineering/"))
+    add(project_text(projects["adaptive-toothbrush"], "/engineering/", include_result=True))
 
     section("Teaching and publication")
     add(f'<b>{e(teaching["title"])}</b> · {e(teaching["description"])}')
@@ -139,17 +159,7 @@ def make_resume():
     add("Analog circuit design, PCB assembly, oscilloscopes, function generators, Arduino Uno, "
         "NGSpice, COMSOL, CAD prototyping, Python, MATLAB, TensorFlow Lite, and ImageJ.")
 
-    output = ROOT / RESUME["path"].lstrip("/")
-    output.parent.mkdir(parents=True, exist_ok=True)
-
-    def one_page(_canvas, doc):
-        raise ValueError(f"Engineering résumé exceeded one page ({doc.page})")
-
-    SimpleDocTemplate(
-        str(output), pagesize=letter, leftMargin=53, rightMargin=53, topMargin=43, bottomMargin=45,
-        title=f'{PERSON["name"]} - Engineering Resume', author=PERSON["name"], invariant=1,
-    ).build(story, onLaterPages=one_page)
-    print(output.relative_to(ROOT))
+    print_pdf(chrome, RESUME, f'{PERSON["name"]} - Engineering Resume', "resume")
 
 
 def project_text(record, collection, include_result=False):
@@ -163,5 +173,8 @@ def project_text(record, collection, include_result=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--resume", action="store_true", help="Generate the one-page public engineering résumé.")
+    parser.add_argument("--chrome", default=shutil.which("google-chrome") or shutil.which("chromium")
+                        or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                        help="Path to a recent Chrome or Chromium executable.")
     args = parser.parse_args()
-    (make_resume if args.resume else make_cv)()
+    (make_resume if args.resume else make_cv)(args.chrome)

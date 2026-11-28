@@ -4,6 +4,8 @@ import { dirname } from 'node:path';
 import { chromium } from 'playwright';
 
 const [stage, origin, output] = process.argv.slice(2);
+const { person: { recruiting_email: recruitingEmail } } =
+  JSON.parse(await readFile(new URL('../content.json', import.meta.url), 'utf8'));
 const browser = await chromium.launch({ channel: 'chrome' });
 const desktop = await browser.newContext({ viewport: {width: 1440, height: 900}, acceptDownloads: true });
 const mobile = await browser.newContext({ viewport: {width: 375, height: 812}, reducedMotion: 'reduce' });
@@ -81,8 +83,8 @@ try {
       await link(page, 'Optical imaging for liver transplantation').click();
       await visible(heading(page, 'Optical imaging for liver transplantation'));
       assert.equal(new URL(page.url()).hash, '#bile-duct-oct');
-      await visible(page.getByText('The team studied 20 donor bile ducts ex vivo', {exact:false}));
-      return 'Homepage feature lands at the project outcome and official abstract link.';
+      await visible(page.locator('#bile-duct-oct-results').getByText('20 donor bile ducts imaged ex vivo', {exact:false}).first());
+      return 'Homepage feature lands at the case with the documented cohort and workflow.';
     });
     await check('Published paper', 1, async () => {
       await open(page);
@@ -99,6 +101,10 @@ try {
       await link(page, 'Optical imaging for liver transplantation').click();
       await visible(heading(page.locator('#bile-duct-oct'), 'My contribution'));
       await visible(page.getByText('I processed donor bile duct OCT scans', {exact:false}));
+      await link(page, 'OCT workflow and findings').click();
+      assert.equal(new URL(page.url()).hash, '#bile-duct-oct-results');
+      await visible(page.locator('#bile-duct-oct-results .workflow-figure'));
+      assert.match(await page.locator('#bile-duct-oct-results a').first().getAttribute('href'), /#page=135$/);
       return 'An explicit contribution section describes processing, annotation, metadata, and boundary review.';
     });
     await check('Engineering project', 1, async () => {
@@ -107,7 +113,17 @@ try {
       assert.equal(new URL(page.url()).hash, '#wearable-sensor');
       await visible(page.getByText('I built the team’s Wheatstone bridge', {exact:false}));
       assert.ok(await page.locator('#wearable-sensor img').evaluate(async img => {await img.decode(); return img.naturalWidth;}));
-      return 'Prototype details and real bench image load at the project anchor.';
+      const readings = page.locator('#wearable-sensor-results table');
+      assert.match(await readings.innerText(), /460 Ω/);
+      assert.match(await readings.innerText(), /0 ADC counts/);
+      const screening = page.locator('#adaptive-toothbrush-results table');
+      assert.match(await screening.innerText(), /Glove and sleeve\s+4\.06/);
+      assert.match(await screening.innerText(), /Head support \(selected\)\s+3\.97/);
+      assert.match(await screening.innerText(), /Wrist strap\s+3\.08/);
+      const diagram = page.locator('#adaptive-toothbrush-results img');
+      await diagram.scrollIntoViewIfNeeded();
+      assert.ok(await diagram.evaluate(async img => {await img.decode(); return img.naturalWidth;}));
+      return 'The project anchor shows the prototype, breadboard image, and recorded troubleshooting readings.';
     });
     await check('Demonstrated competencies', 2, async () => {
       await open(page);
@@ -151,11 +167,14 @@ try {
       await open(page, '/engineering/');
       await link(page, 'Contact').click();
       assert.equal(page.url(), origin + '/engineering/#contact');
-      const contact = page.locator('#contact').getByRole('link', {name: 'Connect on LinkedIn'});
-      await visible(contact);
-      assert.match(await contact.getAttribute('href'), /^https:\/\/www\.linkedin\.com\/in\//);
-      assert.equal(await page.locator('a[href^="mailto:"], a[href^="tel:"]').count(), 0);
-      return 'Contact stays on the case page and links to the public professional profile.';
+      const footer = page.locator('#contact');
+      const email = footer.getByRole('link', {name: recruitingEmail, exact: true});
+      await visible(email);
+      assert.equal(await email.getAttribute('href'), 'mailto:' + recruitingEmail);
+      await page.keyboard.press('Tab');
+      assert.equal(await email.evaluate(el => el === document.activeElement), true);
+      assert.match(await link(footer, 'Connect on LinkedIn').getAttribute('href'), /^https:\/\/www\.linkedin\.com\/in\//);
+      return 'Contact stays on the case page and places the approved email first in the footer’s focus order.';
     });
     await check('Recruiter actions and engineering résumé', 1, async () => {
       for (const [target, height] of [[page, 900], [phone, 812]]) {
@@ -189,7 +208,18 @@ try {
       assert.deepEqual(rows, ['Float3295.25%385.12.843', 'Quantized95.32%106.53.563']);
       const code = link(page.locator('#edge-inference'), 'Study code, predictions and result tables');
       assert.equal(await code.getAttribute('href'), 'https://github.com/AbielBerhanu/When-Does-a-Spiking-Decision-Core-Help');
-      return 'Benchmark values and the direct collaborative research repository are available.';
+      const reproduction = link(page.locator('#edge-inference'), 'Spoken-action reproduction instructions');
+      assert.match(await reproduction.getAttribute('href'), /\/paper1_action\/reproduce\.md$/);
+      const posterPath = '/assets/pdfs/di-jorio-quantization-poster.pdf';
+      const posterLabel = 'View the UReCA quantization poster (PDF)';
+      assert.equal(await link(page.locator('#edge-imaging'), posterLabel).getAttribute('href'), posterPath);
+      await open(page, '/publications/#quantization-poster');
+      assert.equal(await link(page.locator('#quantization-poster'), posterLabel).getAttribute('href'), posterPath);
+      const poster = await page.request.get(origin + posterPath, {timeout: 8000});
+      assert.equal(poster.status(), 200);
+      assert.match(poster.headers()['content-type'], /^application\/pdf/);
+      assert.equal((await poster.body()).subarray(0, 5).toString(), '%PDF-');
+      return 'Benchmark values, the poster, the study repository, and direct reproduction instructions are available.';
     });
     await check('Mobile navigation and keyboard focus', 2, async () => {
       for (const [label, path] of [['Research','/research/'],['Publications','/publications/'],

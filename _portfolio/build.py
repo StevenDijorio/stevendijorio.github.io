@@ -17,6 +17,7 @@ ORIGIN = "https://stevendijorio.com"
 CONTENT = json.loads((SOURCE / "content.json").read_text())
 RESOURCES = json.loads((SOURCE / "resources.json").read_text())
 PERSON = CONTENT["person"]
+RECRUITING_EMAIL = PERSON["recruiting_email"]
 CV = CONTENT["documents"]["cv"]
 RESUME = CONTENT["documents"]["resume"]
 NAV = {
@@ -42,6 +43,10 @@ def links(items, style="link-list"):
     return f'<ul class="{style}">' + "".join(
         f'<li>{link(item["label"], item["url"])}</li>' for item in items
     ) + "</ul>"
+
+
+def recruiting_link():
+    return link(RECRUITING_EMAIL, f"mailto:{RECRUITING_EMAIL}", "text-link recruiting-email")
 
 
 def action(label, url, secondary=False, download=False):
@@ -89,6 +94,7 @@ def footer():
     return f'''<footer class="site-footer" id="contact" tabindex="-1">
       <div class="wrap footer-inner">
         <div><p class="eyebrow">Contact</p><h2>Get in touch</h2>
+          <p class="footer-email">{recruiting_link()}</p>
           {link("Connect on " + contact["label"], contact["url"])}
         </div>
         <div class="footer-right">
@@ -208,6 +214,14 @@ def bridge():
     </figure>'''
 
 
+def strap_revision():
+    return '''<figure class="poster">
+      <img src="/assets/crown-strap-revision.webp" width="760" height="416" loading="lazy"
+        alt="Side view showing the crown strap running from the front to the back of the headband, across the top of the head.">
+      <figcaption>Illustrative side view of the crown strap added during the fit revision.</figcaption>
+    </figure>'''
+
+
 def compact_case(record, path):
     return f'''<article class="compact-case">
       <p class="eyebrow">{e(record["affiliation"].split(" · ")[0])}</p>
@@ -312,6 +326,7 @@ def case_study(item, asset=""):
     tags = "".join(f"<li>{e(method)}</li>" for method in item["methods"])
     workflow = workflow_figure(item["workflow"]) if "workflow" in item else ""
     table = result_table(item["result_table"]) if "result_table" in item else ""
+    result_links = links(item.get("result_links", []), "link-list case-result-links")
     references = item["links"]
     if "evidence_label" in item:
         evidence = {"label": item["evidence_label"], "url": "#" + item["id"] + "-results"}
@@ -330,7 +345,7 @@ def case_study(item, asset=""):
         <div class="case-main">
           <h3>My contribution</h3><p>{e(item["contribution"])}</p>
           <div class="case-results" id="{e(item["id"])}-results">
-            <h3>Outcome and status</h3><p>{e(item["outcome"])}</p>{table}{workflow}{asset}
+            <h3>Outcome and status</h3><p>{e(item["outcome"])}</p>{table}{workflow}{result_links}{asset}
           </div>
           <h3>Context</h3><p>{e(item["context"])}</p>
           {related}
@@ -546,7 +561,7 @@ def topic(item):
 
 
 def alias():
-    return '''<!doctype html>
+    return f'''<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -557,12 +572,15 @@ def alias():
 <meta http-equiv="refresh" content="0;url=/what_is_beales_sacculi.html">
 </head>
 <body><main><h1>Peribiliary gland review</h1>
-<p><a href="/what_is_beales_sacculi.html">Continue to the interactive literature review</a>.</p></main></body>
+<p><a href="/what_is_beales_sacculi.html">Continue to the interactive literature review</a>.</p>
+<p>{recruiting_link()}</p></main></body>
 </html>
 '''
 
 
 def validate():
+    if not re.fullmatch(r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", RECRUITING_EMAIL):
+        raise ValueError("Set a valid public recruiting address")
     seen = set()
     for group in ("research", "engineering", "experience", "publications"):
         for item in CONTENT[group]:
@@ -618,7 +636,10 @@ def render():
     rendered = {
         "/": page("/", "Home", HOME_DESCRIPTION, home(), structured_profile()),
         "/research/": page("/research/", "Research", research_intro, case_page("research", "Research", research_intro, {"bile-duct-oct": poster(), "edge-imaging": dataset_figure()})),
-        "/engineering/": page("/engineering/", "Engineering", engineering_intro, case_page("engineering", "Engineering projects", engineering_intro, {"wearable-sensor": bridge()})),
+        "/engineering/": page("/engineering/", "Engineering", engineering_intro, case_page(
+            "engineering", "Engineering projects", engineering_intro,
+            {"wearable-sensor": bridge(), "adaptive-toothbrush": strap_revision()},
+        )),
         "/publications/": page("/publications/", "Publications & presentations", "Steven Di Jorio’s published IEEE proceedings paper, END2CANCER abstract, and research posters.", publications(), scholarly_schema()),
         "/experience/": page("/experience/", "Experience", "Education, clinical and research experience, fellowships, and technical competencies.", experience()),
         "/cv/": page("/cv/", "Research CV", "Read Steven Di Jorio’s research CV online or download his research CV and engineering résumé.", cv()),

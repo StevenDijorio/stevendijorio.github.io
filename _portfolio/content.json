@@ -7,6 +7,7 @@
     "minor": "Chemistry minor",
     "graduation": "Expected May 2027",
     "intro": "I build and test analog circuits, analyze biomedical images, and measure how machine-learning models perform on a CPU.",
+    "recruiting_email": "steven.dijorio@ou.edu",
     "contact_profile": "LinkedIn",
     "profiles": [
       {
@@ -27,7 +28,7 @@
     "cv": {
       "updated": "November 2026",
       "path": "/assets/pdfs/steven-di-jorio-cv.pdf",
-      "modified": "2026-11-24",
+      "modified": "2026-11-28",
       "research": [
         {
           "title": "Undergraduate Researcher",
@@ -80,9 +81,19 @@
         "MATLAB",
         "ImageJ"
       ],
-      "outcome": "The team studied 20 donor bile ducts ex vivo and compared OCT findings with confocal microscopy and histology. I presented my work at the CURE Summer Research Symposium and the OU UReCA Showcase. The team’s conference abstract appeared in the 2025 END2CANCER program.",
+      "outcome": "In 20 donor bile ducts imaged ex vivo, the team reported cystic dilation, periglandular injury, subepithelial edema, and wall thickening. The OCT findings were consistent with confocal microscopy and histology. I presented my work at the CURE Summer Research Symposium and the OU UReCA Showcase.",
       "limit": "The study evaluated tissue ex vivo. A transplant viability decision rule would require prospective clinical validation.",
-      "links": [
+      "evidence_label": "OCT workflow and findings",
+      "workflow": {
+        "title": "From OCT scans to tissue findings",
+        "caption": "Study workflow summarized from the END2CANCER abstract and OU showcase entry.",
+        "steps": [
+          ["Acquire", "The team imaged 20 donor bile ducts ex vivo using polarization-sensitive OCT."],
+          ["Annotate", "I traced tissue boundaries, compared adjacent scans, and flagged ambiguous regions for review."],
+          ["Compare", "The team checked the OCT findings against confocal microscopy and histology."]
+        ]
+      },
+      "result_links": [
         {
           "label": "END2CANCER abstract, p. 135 (PDF, 30.5 MB)",
           "url": "https://www.ouhealth.com/documents/2025-END2Cancer-Program-Book.pdf#page=135"
@@ -90,7 +101,9 @@
         {
           "label": "OU UReCA poster summary, p. 12 (PDF, 14.7 MB)",
           "url": "https://www.ou.edu/content/dam/ureca/docs/2025%20UReCA%20Showcase%20Booklet%20.pdf#page=12"
-        },
+        }
+      ],
+      "links": [
         {
           "label": "Interactive peribiliary gland review",
           "url": "/what_is_beales_sacculi.html"
@@ -118,6 +131,12 @@
       "outcome": "Quantization reduced model size by 72.35%. Mean CPU inference time rose from 2.84 to 3.56 ms per image.",
       "limit": "This was a software-only benchmark in one CPU environment. Embedded hardware latency, power use, and clinical performance require separate evaluation.",
       "links": [],
+      "result_links": [
+        {
+          "label": "View the UReCA quantization poster (PDF)",
+          "url": "/assets/pdfs/di-jorio-quantization-poster.pdf"
+        }
+      ],
       "card_result": "Quantization reduced model size by 72.35%. Mean CPU inference time rose from 2.84 to 3.56 ms per image.",
       "result_table": {
         "caption": "TensorFlow Lite comparison on one Colab CPU thread",
@@ -170,8 +189,18 @@
           "url": "/publications/#neuromorphic-hardware"
         }
       ],
+      "result_links": [
+        {
+          "label": "Spoken-action reproduction instructions",
+          "url": "https://github.com/AbielBerhanu/When-Does-a-Spiking-Decision-Core-Help/blob/main/paper1_action/reproduce.md"
+        }
+      ],
       "card_result": "On SLURP, logistic regression on recognized words had lower selective risk than the evaluated spiking approach.",
       "related": [
+        {
+          "title": "Spoken-action study team",
+          "description": "I worked with Abiel M. Berhanu, Sarah Sharif, and Yaser Banad on the controlled spoken-action study."
+        },
         {
           "title": "ECG edge inference",
           "description": "I contributed to an evaluation with patient-grouped ECG recordings and simulated inference deadlines."
@@ -198,8 +227,8 @@
         "NGSpice",
         "COMSOL"
       ],
-      "outcome": "I compared the board’s measured firing behavior with simulation. The ART InTRO Fellowship supports a proposal to adapt the design for low-power neuroprosthetics.",
-      "limit": "The circuit is research hardware. The proposed application would require device-level testing and validation.",
+      "outcome": "The assembled board produced spikes under bench stimulation. I captured the output on an oscilloscope for comparison with NGSpice and COMSOL. The ART InTRO Fellowship supports a proposal to adapt the design for low-power neuroprosthetics.",
+      "limit": "The bench work characterized spiking behavior. Energy per spike and performance in a neuroprosthetic device require documented measurements under their own test conditions.",
       "links": [
         {
           "label": "INQUIRE Lab fellowship announcement",
@@ -240,11 +269,20 @@
         "Arduino Uno",
         "Serial voltage measurements"
       ],
-      "outcome": "Serial readouts provided a way to inspect the electrical response and investigate imbalance as the team developed the prototype.",
+      "outcome": "During a follow-up wiring check, the relaxed stretch band measured 460 Ω. The Arduino then reported 0 ADC counts on A0 in the band-only circuit. I used that reading to check the wiring before treating the signal as a stretch measurement.",
       "limit": "The work was a course prototype. Sensor calibration and clinical measurement accuracy would require further validation.",
       "links": [],
       "card_result": "The course prototype demonstrated a sensor readout. Calibration remains open.",
-      "evidence_label": "Signal path and breadboard",
+      "evidence_label": "Troubleshooting readings and signal path",
+      "result_table": {
+        "caption": "Recorded course-prototype checks",
+        "columns": ["Condition", "Reading"],
+        "rows": [
+          ["Stretch band at rest", "460 Ω"],
+          ["Arduino A0 during band-only wiring check", "0 ADC counts"]
+        ],
+        "note": "A0 is a single-ended Arduino input referenced to board ground. These are separate troubleshooting observations. A return to a valid reading and a calibrated stretch-to-voltage response were not documented."
+      },
       "workflow": {
         "title": "Signal path",
         "caption": "The stretch sensor changes resistance as it extends.",
@@ -278,28 +316,20 @@
         "Physical prototyping",
         "Fit checks"
       ],
-      "outcome": "The team revised the head strap after checking prototype fit. The revision introduced a crown strap.",
+      "outcome": "The team chose head support after the mock-up suggested it could reduce grip demands and benchmarking found several similar glove designs already on the market. The fit checks exposed headband slippage and forehead pressure. The team added a front-to-back crown strap to improve stability.",
       "limit": "Fit checks informed development. Formal device verification, compliance testing, and user validation would be separate steps.",
       "links": [],
-      "card_result": "Prototype fit checks informed a team revision to the head strap.",
+      "card_result": "The team chose head support after mock-up and market checks, then added a crown strap after fit testing.",
       "evidence_label": "Design decision and fit checks",
-      "workflow": {
-        "title": "Design decision and fit checks",
-        "caption": "The team used both concept screening and prototype observations.",
-        "steps": [
-          [
-            "Requirements",
-            "Considered fit, adjustability, and ease of use."
-          ],
-          [
-            "Concept selection",
-            "Compared three concepts with a weighted matrix."
-          ],
-          [
-            "Prototype iteration",
-            "Used fit checks to inform a crown-strap revision."
-          ]
-        ]
+      "result_table": {
+        "caption": "Team concept screening scores",
+        "columns": ["Concept", "Score out of 5"],
+        "rows": [
+          ["Glove and sleeve", "4.06"],
+          ["Head support (selected)", "3.97"],
+          ["Wrist strap", "3.08"]
+        ],
+        "note": "Source: Phase 3 capstone report, Table D1. The team weighted preferences such as fit, adjustability, and ease of use. These were concept screening scores."
       }
     }
   ],
@@ -412,6 +442,10 @@
       "date": "2026",
       "details": "2026 · fellowship poster",
       "links": [
+        {
+          "label": "View the UReCA quantization poster (PDF)",
+          "url": "/assets/pdfs/di-jorio-quantization-poster.pdf"
+        },
         {
           "label": "Project and benchmark results",
           "url": "/research/#edge-imaging-results"

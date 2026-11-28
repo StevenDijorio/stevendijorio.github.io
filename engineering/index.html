@@ -49,14 +49,14 @@
         <div class="case-main">
           <h3>My contribution</h3><p>I designed and assembled the circuit board, bench-tested it with an oscilloscope and function generator, and compared the measured waveforms with NGSpice and COMSOL simulations. I analyzed spike trains in Python and MATLAB.</p>
           <div class="case-results" id="fugaz-results">
-            <h3>Outcome and status</h3><p>I compared the board’s measured firing behavior with simulation. The ART InTRO Fellowship supports a proposal to adapt the design for low-power neuroprosthetics.</p><figure class="workflow-figure">
+            <h3>Outcome and status</h3><p>The assembled board produced spikes under bench stimulation. I captured the output on an oscilloscope for comparison with NGSpice and COMSOL. The ART InTRO Fellowship supports a proposal to adapt the design for low-power neuroprosthetics.</p><figure class="workflow-figure">
       <figcaption><strong>Bench test setup</strong>The measurement and simulation paths used to evaluate the prototype.</figcaption>
       <ol><li><strong>Stimulus</strong><span>Drove the assembled board with a function generator.</span></li><li><strong>Measurement</strong><span>Captured the output waveform on an oscilloscope.</span></li><li><strong>Comparison</strong><span>Analyzed spike trains in Python and MATLAB and compared the waveforms with NGSpice and COMSOL simulations.</span></li></ol>
     </figure>
           </div>
           <h3>Context</h3><p>The comparison examined the firing behavior of a research circuit for event-driven computation.</p>
 
-          <h3>Limitations</h3><p>The circuit is research hardware. The proposed application would require device-level testing and validation.</p>
+          <h3>Limitations</h3><p>The bench work characterized spiking behavior. Energy per spike and performance in a neuroprosthetic device require documented measurements under their own test conditions.</p>
         </div>
         <aside class="case-evidence">
           <h3>Methods &amp; tools</h3>
@@ -67,13 +67,16 @@
     </article><article class="case-study" id="wearable-sensor">
       <header><p class="eyebrow">University of Oklahoma · Biomedical instrumentation</p>
         <h2>Wearable stretch-sensor prototype</h2><p class="case-summary">I built the team’s Wheatstone bridge and used Arduino Uno voltage readings to investigate bridge imbalance.</p>
-        <p class="case-first-link"><a class="text-link" href="#wearable-sensor-results">Signal path and breadboard</a></p>
+        <p class="case-first-link"><a class="text-link" href="#wearable-sensor-results">Troubleshooting readings and signal path</a></p>
       </header>
       <div class="case-layout">
         <div class="case-main">
           <h3>My contribution</h3><p>I built the team’s Wheatstone-bridge sensor circuit and used Arduino Uno serial voltage readings to troubleshoot bridge imbalance.</p>
           <div class="case-results" id="wearable-sensor-results">
-            <h3>Outcome and status</h3><p>Serial readouts provided a way to inspect the electrical response and investigate imbalance as the team developed the prototype.</p><figure class="workflow-figure">
+            <h3>Outcome and status</h3><p>During a follow-up wiring check, the relaxed stretch band measured 460 Ω. The Arduino then reported 0 ADC counts on A0 in the band-only circuit. I used that reading to check the wiring before treating the signal as a stretch measurement.</p><table class="result-table">
+      <caption>Recorded course-prototype checks</caption>
+      <thead><tr><th scope="col">Condition</th><th scope="col">Reading</th></tr></thead><tbody><tr><th scope="row">Stretch band at rest</th><td>460 Ω</td></tr><tr><th scope="row">Arduino A0 during band-only wiring check</th><td>0 ADC counts</td></tr></tbody>
+    </table><p class="result-note">A0 is a single-ended Arduino input referenced to board ground. These are separate troubleshooting observations. A return to a valid reading and a calibrated stretch-to-voltage response were not documented.</p><figure class="workflow-figure">
       <figcaption><strong>Signal path</strong>The stretch sensor changes resistance as it extends.</figcaption>
       <ol><li><strong>Stretch sensor</strong><span>Mechanical input changes the sensor resistance.</span></li><li><strong>Wheatstone bridge</strong><span>Converts the resistance change into a voltage difference.</span></li><li><strong>Arduino Uno</strong><span>Serial voltage readings helped investigate imbalance in the bridge output.</span></li></ol>
     </figure><figure class="poster">
@@ -104,9 +107,13 @@
         <div class="case-main">
           <h3>My contribution</h3><p>I documented requirements, compared three concepts with a weighted decision matrix, and used fit checks to inform a crown-strap revision.</p>
           <div class="case-results" id="adaptive-toothbrush-results">
-            <h3>Outcome and status</h3><p>The team revised the head strap after checking prototype fit. The revision introduced a crown strap.</p><figure class="workflow-figure">
-      <figcaption><strong>Design decision and fit checks</strong>The team used both concept screening and prototype observations.</figcaption>
-      <ol><li><strong>Requirements</strong><span>Considered fit, adjustability, and ease of use.</span></li><li><strong>Concept selection</strong><span>Compared three concepts with a weighted matrix.</span></li><li><strong>Prototype iteration</strong><span>Used fit checks to inform a crown-strap revision.</span></li></ol>
+            <h3>Outcome and status</h3><p>The team chose head support after the mock-up suggested it could reduce grip demands and benchmarking found several similar glove designs already on the market. The fit checks exposed headband slippage and forehead pressure. The team added a front-to-back crown strap to improve stability.</p><table class="result-table">
+      <caption>Team concept screening scores</caption>
+      <thead><tr><th scope="col">Concept</th><th scope="col">Score out of 5</th></tr></thead><tbody><tr><th scope="row">Glove and sleeve</th><td>4.06</td></tr><tr><th scope="row">Head support (selected)</th><td>3.97</td></tr><tr><th scope="row">Wrist strap</th><td>3.08</td></tr></tbody>
+    </table><p class="result-note">Source: Phase 3 capstone report, Table D1. The team weighted preferences such as fit, adjustability, and ease of use. These were concept screening scores.</p><figure class="poster">
+      <img src="/assets/crown-strap-revision.webp" width="760" height="416" loading="lazy"
+        alt="Side view showing the crown strap running from the front to the back of the headband, across the top of the head.">
+      <figcaption>Illustrative side view of the crown strap added during the fit revision.</figcaption>
     </figure>
           </div>
           <h3>Context</h3><p>The capstone team explored an adaptive toothbrush holder, with design decisions shaped by fit, adjustability, and ease of use.</p>
@@ -125,6 +132,7 @@
   <footer class="site-footer" id="contact" tabindex="-1">
       <div class="wrap footer-inner">
         <div><p class="eyebrow">Contact</p><h2>Get in touch</h2>
+          <p class="footer-email"><a class="text-link recruiting-email" href="mailto:steven.dijorio@ou.edu">steven.dijorio@ou.edu</a></p>
           <a class="text-link" href="https://www.linkedin.com/in/steven-di-jorio-7634082b1/">Connect on LinkedIn</a>
         </div>
         <div class="footer-right">
