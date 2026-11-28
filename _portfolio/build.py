@@ -206,7 +206,22 @@ def dataset_figure():
 
 def bridge():
     credit = '<figcaption>Wheatstone bridge breadboard. Arduino Uno serial voltage readings helped investigate bridge imbalance.</figcaption>'
-    return f'''<figure class="poster">
+    return f'''<div id="wearable-sensor-bench">
+      <h3>Stretch-sensor bench setup</h3>
+      <div class="bench-photos">
+        <figure class="poster">
+          <img src="/assets/wearable-bench-setup.webp" width="760" height="505" loading="lazy"
+            alt="Red and black clip leads connect a black wearable band to a breadboard on the lab bench.">
+          <figcaption>The wearable band connected to the breadboard with clip leads.</figcaption>
+        </figure>
+        <figure class="poster">
+          <img src="/assets/wearable-breadboard-detail.webp" width="760" height="505" loading="lazy"
+            alt="A lit blue LED, resistors, and colored jumper wires on the breadboard.">
+          <figcaption>Close-up of the breadboard with the blue indicator lit.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <figure class="poster">
       <picture>
         <source type="image/avif" srcset="/assets/bridge-prototype.avif">
         <img src="/assets/bridge-prototype.webp" width="980" height="679" loading="lazy"

@@ -79,7 +79,22 @@
     </table><p class="result-note">A0 is a single-ended Arduino input referenced to board ground. These are separate troubleshooting observations. A return to a valid reading and a calibrated stretch-to-voltage response were not documented.</p><figure class="workflow-figure">
       <figcaption><strong>Signal path</strong>The stretch sensor changes resistance as it extends.</figcaption>
       <ol><li><strong>Stretch sensor</strong><span>Mechanical input changes the sensor resistance.</span></li><li><strong>Wheatstone bridge</strong><span>Converts the resistance change into a voltage difference.</span></li><li><strong>Arduino Uno</strong><span>Serial voltage readings helped investigate imbalance in the bridge output.</span></li></ol>
-    </figure><figure class="poster">
+    </figure><div id="wearable-sensor-bench">
+      <h3>Stretch-sensor bench setup</h3>
+      <div class="bench-photos">
+        <figure class="poster">
+          <img src="/assets/wearable-bench-setup.webp" width="760" height="505" loading="lazy"
+            alt="Red and black clip leads connect a black wearable band to a breadboard on the lab bench.">
+          <figcaption>The wearable band connected to the breadboard with clip leads.</figcaption>
+        </figure>
+        <figure class="poster">
+          <img src="/assets/wearable-breadboard-detail.webp" width="760" height="505" loading="lazy"
+            alt="A lit blue LED, resistors, and colored jumper wires on the breadboard.">
+          <figcaption>Close-up of the breadboard with the blue indicator lit.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <figure class="poster">
       <picture>
         <source type="image/avif" srcset="/assets/bridge-prototype.avif">
         <img src="/assets/bridge-prototype.webp" width="980" height="679" loading="lazy"

@@ -242,6 +242,8 @@ a:hover { text-decoration-thickness: .13em; }
 .case-main h3 { margin-top: 1.2rem; margin-bottom: .25rem; }
 .case-main h3, .case-evidence h3 { font-size: 1rem; }
 .case-main .poster { max-width: 39rem; margin-block: 1.12rem; }
+.bench-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 39rem; }
+.case-main .bench-photos .poster { margin-block: .4rem 0; }
 .result-table { width: 100%; margin-top: .9rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .result-table caption { padding-bottom: .45rem; color: var(--ink); font-weight: 650; text-align: left; }
 .result-table th, .result-table td { padding: .45rem .55rem; border-bottom: 1px solid var(--line); text-align: right; }
@@ -414,6 +416,7 @@ a:hover { text-decoration-thickness: .13em; }
 }
 
 @media (max-width: 630px) {
+  .bench-photos { grid-template-columns: minmax(0, 1fr); }
   .wrap { width: calc(100% - 2.5rem); }
   .wordmark { font-size: 1.25rem; }
   .hero { grid-template-columns: minmax(0, 1fr); gap: 1.55rem; padding-block: 2.1rem 1.55rem; }

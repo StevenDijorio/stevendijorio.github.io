@@ -127,7 +127,17 @@ try {
       await link(page, 'Wearable stretch-sensor prototype').click();
       assert.equal(new URL(page.url()).hash, '#wearable-sensor');
       await visible(page.getByText('I built the team’s Wheatstone bridge', {exact:false}));
-      assert.ok(await page.locator('#wearable-sensor img').evaluate(async img => {await img.decode(); return img.naturalWidth;}));
+      const wearable = page.locator('#wearable-sensor');
+      const benchPhotos = wearable.locator('#wearable-sensor-bench img');
+      assert.equal(await benchPhotos.count(), 2);
+      for (const photo of await benchPhotos.all()) {
+        await photo.scrollIntoViewIfNeeded();
+        assert.ok(await photo.evaluate(async img => {await img.decode(); return img.naturalWidth;}));
+      }
+      assert.ok(await wearable.locator('img[src$="bridge-prototype.webp"]').evaluate(async img => {
+        await img.decode();
+        return img.naturalWidth;
+      }));
       const readings = page.locator('#wearable-sensor-results table');
       assert.match(await readings.innerText(), /460 Ω/);
       assert.match(await readings.innerText(), /0 ADC counts/);
