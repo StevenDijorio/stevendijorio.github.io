@@ -335,7 +335,7 @@ def fabrication_figures(section_id, figures):
         for figure in figures
     )
     return f'''<div class="case-results" id="{e(section_id)}">
-      <h3>SolidWorks and print preparation</h3>
+      <h3>Prototype demo, SolidWorks, and print preparation</h3>
       {previews}
     </div>'''
 
@@ -356,7 +356,7 @@ def case_study(item, asset=""):
     fabrication = ""
     if figures := item.get("fabrication_figures"):
         section_id = item["id"] + "-fabrication"
-        first_links.insert(0, link("SolidWorks and print preparation", "#" + section_id))
+        first_links.insert(0, link("Prototype demo and SolidWorks", "#" + section_id))
         fabrication = fabrication_figures(section_id, figures)
     related = "".join(f'<h3>{e(record["title"])}</h3><p>{e(record["description"])}</p>'
                       for record in item.get("related", []))

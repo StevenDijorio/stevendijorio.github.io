@@ -322,6 +322,13 @@
       "contribution": "I modeled a screw-driven clamp assembly in SolidWorks and designed parts for a three-jaw version, including its threaded frame, adjustment collar, and sliding jaws. I prepared 3MF build plates for the Fab Lab and 3D-printed prototype components. I also documented requirements for users with limited grip, scored three concepts, and fit-tested a head-mounted mock-up with my team.",
       "fabrication_figures": [
         {
+          "src": "/assets/toothbrush-prototype-demo.webp",
+          "width": 776,
+          "height": 382,
+          "alt": "Left, three jaws are visible inside the printed holder. Right, Steven steadies the holder and adjusts the collar with a toothbrush inserted.",
+          "caption": "My bench demonstration of the 3D-printed three-jaw prototype. I show the jaws, insert a toothbrush, and adjust the collar."
+        },
+        {
           "src": "/assets/toothbrush-solidworks-assembly.webp",
           "width": 722,
           "height": 525,

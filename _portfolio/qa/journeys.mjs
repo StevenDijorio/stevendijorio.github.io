@@ -138,10 +138,11 @@ try {
       const holder = page.locator('#adaptive-toothbrush');
       assert.match(await holder.locator('.case-summary').innerText(), /SolidWorks.*3D-printed/);
       assert.match(await holder.locator('.case-main').innerText(), /3MF build plates.*clamp cycling/s);
-      await link(page, 'SolidWorks and print preparation').click();
+      await link(page, 'Prototype demo and SolidWorks').click();
       assert.equal(new URL(page.url()).hash, '#adaptive-toothbrush-fabrication');
       const fabrication = page.locator('#adaptive-toothbrush-fabrication img');
-      assert.equal(await fabrication.count(), 2);
+      assert.equal(await fabrication.count(), 3);
+      assert.equal(await fabrication.first().getAttribute('src'), '/assets/toothbrush-prototype-demo.webp');
       for (const preview of await fabrication.all()) {
         await preview.scrollIntoViewIfNeeded();
         assert.ok(await preview.evaluate(async img => {await img.decode(); return img.naturalWidth;}));
@@ -149,7 +150,7 @@ try {
       const diagram = page.locator('#adaptive-toothbrush-results img');
       await diagram.scrollIntoViewIfNeeded();
       assert.ok(await diagram.evaluate(async img => {await img.decode(); return img.naturalWidth;}));
-      return 'The engineering cases show the wearable readings and the capstone’s SolidWorks assembly, print preparation, and fit revision.';
+      return 'The engineering cases show the wearable readings and the capstone’s prototype demonstration, SolidWorks assembly, print preparation, and fit revision.';
     });
     await check('Demonstrated competencies', 2, async () => {
       await open(page);
