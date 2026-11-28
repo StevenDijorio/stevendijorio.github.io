@@ -325,6 +325,21 @@ def result_table(table):
     </table><p class="result-note">{e(table["note"])}</p>'''
 
 
+def fabrication_figures(section_id, figures):
+    previews = "".join(
+        f'''<figure class="poster">
+          <img src="{e(figure["src"])}" width="{figure["width"]}" height="{figure["height"]}"
+            loading="lazy" alt="{e(figure["alt"])}">
+          <figcaption>{e(figure["caption"])}</figcaption>
+        </figure>'''
+        for figure in figures
+    )
+    return f'''<div class="case-results" id="{e(section_id)}">
+      <h3>SolidWorks and print preparation</h3>
+      {previews}
+    </div>'''
+
+
 def case_study(item, asset=""):
     tags = "".join(f"<li>{e(method)}</li>" for method in item["methods"])
     workflow = workflow_figure(item["workflow"]) if "workflow" in item else ""
@@ -337,16 +352,22 @@ def case_study(item, asset=""):
     else:
         evidence, *more_references = references
     more_sources = links(more_references)
+    first_links = [link(evidence["label"], evidence["url"])]
+    fabrication = ""
+    if figures := item.get("fabrication_figures"):
+        section_id = item["id"] + "-fabrication"
+        first_links.insert(0, link("SolidWorks and print preparation", "#" + section_id))
+        fabrication = fabrication_figures(section_id, figures)
     related = "".join(f'<h3>{e(record["title"])}</h3><p>{e(record["description"])}</p>'
                       for record in item.get("related", []))
     return f'''<article class="case-study" id="{e(item["id"])}">
       <header><p class="eyebrow">{e(item["affiliation"])}</p>
         <h2>{e(item["title"])}</h2><p class="case-summary">{e(item["summary"])}</p>
-        <p class="case-first-link">{link(evidence["label"], evidence["url"])}</p>
+        <p class="case-first-link">{" · ".join(first_links)}</p>
       </header>
       <div class="case-layout">
         <div class="case-main">
-          <h3>My contribution</h3><p>{e(item["contribution"])}</p>
+          <h3>My contribution</h3><p>{e(item["contribution"])}</p>{fabrication}
           <div class="case-results" id="{e(item["id"])}-results">
             <h3>Outcome and status</h3><p>{e(item["outcome"])}</p>{table}{workflow}{result_links}{asset}
           </div>

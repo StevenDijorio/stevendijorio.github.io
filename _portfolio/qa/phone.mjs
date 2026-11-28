@@ -48,9 +48,11 @@ try {
         const header = await page.locator('.site-header').boundingBox();
         const project = page.locator('#' + id);
         const title = await project.getByRole('heading', {level:2}).boundingBox();
-        const evidence = await project.locator('.case-first-link a').boundingBox();
         assert.ok(title.y > header.height, id + ': sticky header must leave the title visible.');
-        assert.ok(evidence.y + evidence.height <= height, id + ': evidence link must fit in the first viewport.');
+        for (const link of await project.locator('.case-first-link a').all()) {
+          const evidence = await link.boundingBox();
+          assert.ok(evidence.y + evidence.height <= height, id + ': evidence link must fit in the first viewport.');
+        }
       }
     }
     await page.goto(origin + '/research/#bile-duct-oct');
