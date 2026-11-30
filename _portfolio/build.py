@@ -402,8 +402,7 @@ def case_study(item, asset=""):
 def case_page(collection, title, intro, assets):
     items = CONTENT[collection]
     document = ("Research CV", "/cv/") if collection == "research" else None
-    project_link = ("Interactive EviLink ECG telemetry case study", "/engineering/evilink/")
-    return heading("", title, intro, project_link if collection == "engineering" else document) + f'''<div class="wrap editorial-layout">
+    return heading("", title, intro, document) + f'''<div class="wrap editorial-layout">
       {contents(items, f"{title} on this page", case_index=True)}
       <div>{''.join(case_study(item, assets.get(item["id"], "")) for item in items)}</div>
     </div>'''
@@ -713,11 +712,7 @@ def render():
     validate()
     research_intro = "Optical imaging for transplantation and computational experiments for resource-constrained inference."
     engineering_intro = "Circuit design, sensor troubleshooting, and assistive device prototyping."
-    evilink = "/engineering/evilink/"
     rendered = {
-        evilink: page(evilink, "EviLink-IoMT ECG telemetry", "Explore a recorded synthetic ECG, inspect a missing block, and verify an embedded telemetry system against its acquisition plan.",
-                      (SOURCE / "evilink.html").read_text(),
-                      head_extra='<link rel="stylesheet" href="/assets/evilink/study.css?v=2">\n  <script src="/assets/evilink/replay.js?v=2" defer></script>'),
         "/": page("/", "Home", HOME_DESCRIPTION, home(), structured_profile()),
         "/research/": page("/research/", "Research", research_intro, case_page("research", "Research", research_intro, {"bile-duct-oct": poster(), "edge-imaging": dataset_figure()})),
         "/engineering/": page("/engineering/", "Engineering", engineering_intro, case_page(
