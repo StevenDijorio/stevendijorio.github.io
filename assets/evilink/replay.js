@@ -10,11 +10,46 @@
     const format = n => n.toLocaleString('en-US');
     const scenarios = Object.fromEntries(data.qualification.map(row => [row.case, row]));
     const explanations = {
-      fault: 'Recorded synthetic ECG from two boot epochs. Read both traces at the same source position. The lower trace shows the receiver at its final cutoff.',
-      full_length: 'Manufactured qualification control. The source and receiver contain zero-valued samples. The acquisition plan calls for 40 seconds.',
-      early_stop: 'Manufactured early stop. The last half-second is absent from both records. Compare the observed block count with the planned count.',
-      swapped_plan_policy: 'Manufactured policy mismatch. Every zero-valued block arrives intact, but the tested encoding policy differs from the one specified in the plan.'
+      fault: 'Synthetic ECG · recorded host test',
+      full_length: 'Synthetic fixture · zero-valued input',
+      early_stop: 'Synthetic fixture · zero-valued input',
+      swapped_plan_policy: 'Synthetic fixture · zero-valued input'
     };
+    const arrivals = new Set(data.events.filter(event => event[1] === 'arrived').map(event => event[2]));
+    const missingStart = data.receiver.findIndex(value => value === null);
+
+    // Align arrivals by block identity on the source axis. The event log keeps receiver time.
+    function drawPackets(start, end, n) {
+      const canvas = el('packet-chart');
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const scale = Math.min(devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = '12px system-ui';
+      if (mode !== 'fault') {
+        ctx.fillStyle = '#d5dbea';
+        ctx.fillText('No frame log for this fixture', 39, h / 2 + 4);
+        return;
+      }
+      const x = i => 39 + (i - start) * (w - 47) / (end - start);
+      for (let i = Math.floor(start / size) * size; i < Math.min(n, end); i += size) {
+        const left = x(Math.max(start, i));
+        const width = x(Math.min(i + size, n)) - left;
+        if (width <= 3) continue;
+        const arrived = arrivals.has(i);
+        ctx.fillStyle = arrived ? '#9eafe6' : '#523e42';
+        ctx.fillRect(left, h / 2 - 6, width - 2, 12);
+        if (!arrived && width > 16) {
+          ctx.fillStyle = '#ffe3bd';
+          ctx.fillText('×', left + width / 2 - 4, h / 2 + 4);
+        }
+      }
+    }
     let source, stored, total, matches, position, mode, playing = false, last = 0, frame;
     const canvases = [el('source-chart'), el('receiver-chart')];
     function setPlaying(value) {
@@ -80,6 +115,7 @@
       const received = matches[completed];
       const start = Math.max(0,n-rate*4), end=start+rate*4;
       trace(canvases[0],source,'#83e8d4',start,end,n);
+      drawPackets(start,end,n);
       trace(canvases[1],stored,'#ffce89',start,end,n);
       el('axis-start').textContent=(start/rate).toFixed(1)+' s';
       el('axis-end').textContent=(end/rate).toFixed(1)+' s';
@@ -93,13 +129,13 @@
       const final=n===total;
       const policyOK=mode!=='swapped_plan_policy';
       const pass=observed===total && received===total/size && policyOK;
-      el('verdict').textContent=final ? (pass?'Pass · acquisition complete':'Fail · '+({fault:'receiver gap',early_stop:'acquisition stopped early',swapped_plan_policy:'encoding policy mismatch'}[mode] || 'incomplete acquisition')) : 'Review in progress';
+      el('verdict').textContent=final ? (pass?'Pass · acquisition complete':'Fail · '+({fault:'receiver gap',early_stop:'acquisition stopped early',swapped_plan_policy:'encoding policy mismatch'}[mode] || 'incomplete acquisition')) : ({fault: n > missingStart ? 'Gap found at 12 s' : 'Following the signal', full_length:'Checking the full run', early_stop:'Checking the planned length', swapped_plan_policy:'Checking the encoding'}[mode]);
       el('interpretation').textContent=final ? ({
         fault:'125 witnessed source samples have no receiver record at cutoff.',
         early_stop:'Every observed block matched. The planned final block was never acquired.',
         full_length:'All 10,000 planned samples formed exact blocks under the expected policy.',
         swapped_plan_policy:'All 80 blocks matched. The expected-policy criterion failed.'
-      }[mode]) : (mode==='fault' && n>3000?'The shaded receiver interval marks the missing half-second.':'Counts advance as you review complete blocks in source order.');
+      }[mode]) : ({fault: n > missingStart ? 'The input continues through the gap in storage.' : 'Compare the input with the stored trace.', early_stop:'Watch the final half-second of the 40-second plan.', full_length:'The fixture calls for 80 blocks in 40 seconds.', swapped_plan_policy:'The blocks match, but the plan requires a different encoding.'}[mode]);
     }
     function choose(initial=false) {
       setPlaying(false); mode=el('scenario').value;
@@ -116,7 +152,8 @@
       }
       el('basis').textContent=mode==='fault'?'Witnessed blocks in run':'Planned blocks in run';
       el('scenario-description').textContent=explanations[mode];
-      el('inspect').textContent=mode==='fault'?'Inspect missing block':'Inspect final result';
+      el('inspect').textContent=mode==='fault'?'Find the gap':'Show outcome';
+      el('packet-chart').setAttribute('aria-label', mode==='fault' ? 'Frame arrivals by source time. The block at 12 seconds has no logged arrival.' : 'No frame arrival log for this fixture.');
       el('timeline').max=total; position=initial?rate*3:0;
       render();
       if (!reduced.matches) setPlaying(true);
@@ -124,7 +161,7 @@
     el('play').onclick=()=>{ if(position>=total) position=0; setPlaying(!playing); render(); };
     el('restart').onclick=()=>{ position=0; render(); setPlaying(!reduced.matches); };
     el('timeline').oninput=()=>{setPlaying(false);position=Number(el('timeline').value);render();};
-    el('inspect').onclick=()=>{setPlaying(false);position=total;render();};
+    el('inspect').onclick=()=>{setPlaying(false);position=mode==='fault' ? Math.min(total, missingStart + rate*2) : total;render();};
     el('scenario').onchange=()=>choose();
     new ResizeObserver(render).observe(canvases[0]);
     choose(true);
