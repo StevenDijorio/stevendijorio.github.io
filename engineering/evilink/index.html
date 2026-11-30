@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EviLink-IoMT ECG telemetry | Steven Di Jorio</title>
+  <meta name="description" content="Explore a recorded synthetic ECG, inspect a missing block, and verify an embedded telemetry system against its acquisition plan.">
+  <link rel="canonical" href="https://stevendijorio.com/engineering/evilink/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="EviLink-IoMT ECG telemetry | Steven Di Jorio">
+  <meta property="og:description" content="Explore a recorded synthetic ECG, inspect a missing block, and verify an embedded telemetry system against its acquisition plan.">
+  <meta property="og:url" content="https://stevendijorio.com/engineering/evilink/">
+  <meta property="og:site_name" content="Steven Di Jorio">
+  <meta property="og:image" content="https://stevendijorio.com/assets/social-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Steven Di Jorio beside his CURE research poster">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/navigation.js" defer></script>
+  <link rel="stylesheet" href="/assets/evilink/study.css">
+  <script src="/assets/evilink/replay.js" defer></script>
+
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="wordmark" href="/">Steven Di Jorio</a>
+        <nav class="desktop-nav" aria-label="Main"><ul><li><a class="" href="/engineering/">Engineering</a></li><li><a class="" href="/research/">Research</a></li><li><a class="" href="/experience/">Experience</a></li><li><a class="" href="/publications/">Publications</a></li><li><a class="" href="#contact">Contact</a></li><li><a class="nav-cv" href="/cv/resume/">Résumé</a></li></ul></nav>
+        <details class="mobile-menu">
+          <summary>Menu <span class="menu-icon" aria-hidden="true"></span></summary>
+          <nav aria-label="Main"><ul><li><a class="" href="/engineering/">Engineering</a></li><li><a class="" href="/research/">Research</a></li><li><a class="" href="/experience/">Experience</a></li><li><a class="" href="/publications/">Publications</a></li><li><a class="" href="#contact">Contact</a></li><li><a class="nav-cv" href="/cv/resume/">Résumé</a></li></ul></nav>
+        </details>
+      </div>
+    </header>
+  <main id="main" tabindex="-1">
+    <div class="el">
+  <div class="wrap el-mast">
+    <a class="el-back" href="/engineering/">Engineering projects</a>
+    <div class="el-title"><div><p class="el-kicker">Embedded systems / Verification engineering</p><h1>EviLink<span>-IoMT</span></h1></div><p class="el-version">Engineering case study<br><strong>Release 1.1.0</strong></p></div>
+    <p class="el-deck">Can an ECG recorder account for every sample?</p>
+    <p class="el-intro">Follow a synthetic ECG from its source to a stored receiver record. Compare the two traces, find a missing block, and see how a device can send everything it collected and still fail its acquisition plan.</p>
+  </div>
+  <section class="wrap el-instrument" aria-labelledby="scope-name">
+    <div class="el-instrument-head"><div><p class="el-kicker">Recorded synthetic data</p><h2 id="scope-name">Signal replay</h2></div>
+      <label class="el-field">Test scenario<select id="scenario"><option value="fault">Missing block · host loopback</option><option value="full_length">Complete acquisition · fixture</option><option value="early_stop">Early stop · fixture</option><option value="swapped_plan_policy">Wrong encoding policy · fixture</option></select></label></div>
+    <p id="scenario-description">Two traces share a source-time axis. The lower trace shows samples present at the receiver’s final cutoff.</p>
+    <noscript><p>Enable JavaScript to replay the samples. The test results and architecture below are available here.</p></noscript>
+    <div class="el-screen"><div class="el-trace-title"><b>Source</b><span>Independent input</span></div><canvas id="source-chart" role="img" aria-label="Synthetic source waveform"></canvas>
+    <div class="el-trace-title rx"><b>Receiver</b><span>Stored samples at cutoff</span></div><canvas id="receiver-chart" role="img" aria-label="Durably stored waveform, with gaps where samples are absent"></canvas>
+    <div class="el-axis"><span id="axis-start">0 s</span><span>Source time (s) · amplitude in µV</span><span id="axis-end">4 s</span></div></div>
+    <div class="el-transport"><button id="play" type="button">Play</button><button id="restart" type="button">Restart</button><label class="el-scrub">Source time <output id="time">0.00 s</output><input id="timeline" type="range" min="0" max="3625" value="0" aria-label="Source time, sample position"></label><label class="el-field">Speed<select id="speed"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>
+    <div class="el-ledger"><div><small>Source samples shown</small><strong id="acquired">—</strong></div><div><small>Exact blocks shown</small><strong id="exact">—</strong></div><div><small id="basis">Source blocks</small><strong id="planned">—</strong></div></div>
+    <div class="el-verdict"><div><strong id="verdict">Loading replay…</strong><p id="interpretation">Comparing archived source and receiver values.</p></div><button id="inspect">Inspect missing block</button></div>
+    <p id="notice" role="status" class="el-notice"></p>
+  </section>
+  <div class="wrap el-content">
+    <section class="el-section" aria-labelledby="custody"><div class="el-label">Telemetry reliability</div><div><h2 id="custody">When does a block count as received?</h2>
+    <p>A broker can acknowledge a publish while the device is still responsible for the block. EviLink retires a buffered block only after the receiver confirms storage. Step through the recorded host events in their original order.</p>
+    <div class="el-event">
+      <div class="el-event-head"><h3>Receiver event log</h3><span>Host loopback · run 71001</span></div>
+      <label class="el-field">Jump to evidence<select id="event-preset"><option value="arrived">First frame arrival</option><option value="saved">First durable confirmation</option><option value="withheld">Withheld application ACK</option><option value="duplicate">Duplicate retry</option><option value="backfill">Recovered block</option><option value="conflict">Conflicting frame</option><option value="damaged">Damaged frame</option></select></label>
+      <div id="block-map" class="el-blocks" aria-hidden="true"></div><p class="el-map-key">One cell per source block · filled after durable confirmation · hatched while outstanding</p>
+      <div class="el-event-read"><strong id="event-label">Reading records…</strong><p id="event-detail"></p></div>
+      <div class="el-event-controls"><button id="event-play">Play events</button><button id="prev" aria-label="Previous receiver event">Previous</button><label class="el-scrub">Event <output id="event-position"></output><input id="event-range" type="range" min="0" max="1" value="0" aria-label="Receiver event"></label><button id="next" aria-label="Next receiver event">Next</button></div>
+    </div>
+    <div class="el-age"><h3>How old were the samples at receipt?</h3><p>A separate illustrative clock overlay scores each sample against a 15-second deadline. Choose a block to see why a single receipt can contain both late and timely samples.</p>
+      <label class="el-field">Source block<select id="age-block"></select></label>
+      <div id="age-bar" class="el-age-bar" aria-hidden="true"><i></i><i></i><i></i></div><p id="age-reading" role="status"></p>
+      <button id="locate-age">Show this block in the signal replay</button>
+    </div></div></section>
+    <section class="el-section"><div class="el-label">System architecture</div><div><h2>From conversion to custody</h2><p>Select a stage to inspect its implementation, engineering trade-off, and verification boundary.</p>
+    <div class="el-stages">
+      <details open><summary><span>Input</span>Acquire a known signal</summary><p>The target pairs an ADS1292R front end with an ESP32-S3. Firmware reads a conversion on the data-ready signal and timestamps it. A synthetic SPI witness lets the host test compare individual sample positions. Physical gain, polarity, and timing still need independent instrument captures.</p></details>
+      <details><summary><span>Firmware</span>Encode and retain each block</summary><p>Firmware groups 125 samples at 250 Hz. B1 sends raw PCM16. B2 uses lossless delta encoding when it saves bytes and otherwise uses raw PCM. A W25Q64 external NOR journal retains the original identity across retries. Half-second blocks amortize headers but add collection time before a block can be sent. Codec and journal behavior have host tests. Flash power-loss behavior needs a board test.</p></details>
+      <details><summary><span>Transport</span>Publish with MQTT over TLS</summary><p>QoS 1 permits redelivery. A broker PUBACK confirms that the broker accepted a publish. The firmware keeps the original journal ticket until it verifies the matching application receipt. TLS and a real broker were exercised on host loopback. Radio outages, airtime, and energy remain bench questions.</p></details>
+      <details><summary><span>Receiver</span>Verify identity and content</summary><p>The receiver checks frame dimensions, payload CRC, and decoding. The run, boot epoch, and starting sample distinguish records even when a reboot restarts the sample counter. Identical retries can reuse the receipt. Conflicting bytes under the same key are rejected. The event log includes both cases.</p></details>
+      <details><summary><span>Storage</span>Commit, witness, then acknowledge</summary><p>SQLite commits original bytes, then records canonical samples and a witness time observed after the first commit. Only then can the receiver issue its application ACK. The second transaction costs latency but preserves an auditable first witness. Host restart and backup/restore checks exercised persistence. Physical storage power interruption remains open.</p></details>
+    </div></div></section>
+    <section class="el-section"><div class="el-label">Verification evidence</div><div><h2>What the tests established</h2>
+    <dl class="el-findings"><dt>28 of 29 blocks matched</dt><dd>In the loopback recording, all stored PCM values match the independently decoded source at those positions. The withheld range, samples 3,000–3,124 of the first epoch, stays empty. A different block starting at 2,625 was recovered after the service restarted.</dd>
+    <dt>79 of 79 received, yet the run failed</dt><dd>The manufactured 40-second plan called for 80 blocks. Removing the final 125 source samples left every observed block intact. Comparing against the original plan detected the early stop. A second negative control failed with all 80 blocks present because the encoding policy differed.</dd>
+    <dt>A receipt can still be late</dt><dd>A manufactured clock overlay classified 2,823 samples as timely, 677 as late, and 125 as missing against an illustrative 15-second deadline. One original backlog key was still missing at cutoff. These ages illustrate the scoring method. Physical latency awaits independently registered clocks.</dd>
+    <dt>Build and restore checks</dt><dd>The release record reports byte-identical rebuilds of the application, bootloader, and partition table. Three same-size alterations failed the hash check. A separate SQLite backup restored with one receipt row, passed its integrity check, and preserved the original witness on retry.</dd></dl>
+    <details class="el-method"><summary>Inspect and reproduce the comparison</summary><p>The public extract contains synthetic source and stored PCM counts, missing values, relative receiver events, qualification summaries, and source digests. Each count represents 0.5 µV. Compare each nonempty receiver position to the source, then group by 125. The second boot epoch starts at display position 3,500 and restarts its local index at zero. Event times are relative to the first frame arrival.</p><p><a href="/assets/evilink/replay.txt">Open public replay data (JSON text)</a></p><p>In the v1.1.0 package, the source records are under <code>engineering/evidence/loopback</code>. From <code>engineering</code>, reproduce the finite acquisition controls with <code>PYTHONPATH=.:bench python3 -m unittest discover -s bench -p test_qualify_clean.py</code>.</p></details>
+    </div></section>
+    <section class="el-section"><div class="el-label">Project ownership</div><div><h2>Contributions and bench work</h2><p>Steven Di Jorio authorized the continuation and presents this project in his engineering portfolio. The v1.1.0 record credits Codex with implementing and exercising the software and a separate Codex review with challenging the controls. The evidence here establishes host behavior. Personal reproduction by Steven and physical acquisition are pending.</p><p>The next bench evidence is a known electrical input, a synchronized logic trace and UART log, and an independently reconciled receiver record. Recording the plan before acquisition makes a missing tail detectable. This case study uses synthetic inputs throughout and makes no clinical performance claim.</p>
+    <div class="el-links"><a class="text-link" href="/cv/resume/">Engineering résumé</a><a class="text-link" href="/engineering/">Other projects</a><a class="text-link" href="#contact">Contact Steven</a></div></div></section>
+  </div>
+</div>
+
+  </main>
+  <footer class="site-footer" id="contact" tabindex="-1">
+      <div class="wrap footer-inner">
+        <div><p class="eyebrow">Contact</p><h2>Get in touch</h2>
+          <p class="footer-email"><a class="text-link recruiting-email" href="mailto:steven.dijorio@ou.edu">steven.dijorio@ou.edu</a></p>
+          <a class="text-link" href="https://www.linkedin.com/in/steven-di-jorio-7634082b1/">Connect on LinkedIn</a>
+        </div>
+        <div class="footer-right">
+          <ul class="footer-profiles">
+            <li><a class="text-link" href="/cv/resume/">Engineering résumé</a></li>
+            <li><a class="text-link" href="/cv/">Research CV</a></li>
+          </ul>
+          <ul class="footer-profiles"><li><a class="text-link" href="https://github.com/StevenDijorio">GitHub</a></li><li><a class="text-link" href="https://scholar.google.com/citations?user=Hxj1rXIAAAAJ&amp;hl=en">Google Scholar</a></li></ul>
+          <p>Steven Di Jorio · University of Oklahoma</p>
+        </div>
+      </div>
+    </footer>
+</body>
+</html>
