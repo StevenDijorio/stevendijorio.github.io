@@ -126,7 +126,7 @@ def structured_profile():
     }
 
 
-def page(route, title, description, body, structured=None, canonical=None, indexable=True):
+def page(route, title, description, body, structured=None, canonical=None, indexable=True, head_extra=""):
     canonical = ORIGIN + (canonical or route)
     title = f"{title} | {PERSON['name']}" if route != "/" else f"{PERSON['name']} | Biomedical Engineering & Research"
     robots = "" if indexable else '<meta name="robots" content="noindex,follow">'
@@ -155,7 +155,7 @@ def page(route, title, description, body, structured=None, canonical=None, index
   <link rel="icon" href="/assets/icon.png" type="image/png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/navigation.js" defer></script>
-  {schema}
+  {head_extra + chr(10) + "  " if head_extra else ""}{schema}
 </head>
 <body>
   {header(route)}
@@ -402,7 +402,8 @@ def case_study(item, asset=""):
 def case_page(collection, title, intro, assets):
     items = CONTENT[collection]
     document = ("Research CV", "/cv/") if collection == "research" else None
-    return heading("", title, intro, document) + f'''<div class="wrap editorial-layout">
+    project_link = ("Interactive EviLink ECG telemetry case study", "/engineering/evilink/")
+    return heading("", title, intro, project_link if collection == "engineering" else document) + f'''<div class="wrap editorial-layout">
       {contents(items, f"{title} on this page", case_index=True)}
       <div>{''.join(case_study(item, assets.get(item["id"], "")) for item in items)}</div>
     </div>'''
@@ -712,7 +713,11 @@ def render():
     validate()
     research_intro = "Optical imaging for transplantation and computational experiments for resource-constrained inference."
     engineering_intro = "Circuit design, sensor troubleshooting, and assistive device prototyping."
+    evilink = "/engineering/evilink/"
     rendered = {
+        evilink: page(evilink, "EviLink-IoMT ECG telemetry", "Explore a recorded synthetic ECG, inspect a missing block, and verify an embedded telemetry system against its acquisition plan.",
+                      (SOURCE / "evilink.html").read_text(),
+                      head_extra='<link rel="stylesheet" href="/assets/evilink/study.css">\n  <script src="/assets/evilink/replay.js" defer></script>'),
         "/": page("/", "Home", HOME_DESCRIPTION, home(), structured_profile()),
         "/research/": page("/research/", "Research", research_intro, case_page("research", "Research", research_intro, {"bile-duct-oct": poster(), "edge-imaging": dataset_figure()})),
         "/engineering/": page("/engineering/", "Engineering", engineering_intro, case_page(
