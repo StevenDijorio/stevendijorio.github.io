@@ -717,7 +717,7 @@ def render():
     rendered = {
         evilink: page(evilink, "EviLink-IoMT ECG telemetry", "Explore a recorded synthetic ECG, inspect a missing block, and verify an embedded telemetry system against its acquisition plan.",
                       (SOURCE / "evilink.html").read_text(),
-                      head_extra='<link rel="stylesheet" href="/assets/evilink/study.css">\n  <script src="/assets/evilink/replay.js" defer></script>'),
+                      head_extra='<link rel="stylesheet" href="/assets/evilink/study.css?v=2">\n  <script src="/assets/evilink/replay.js?v=2" defer></script>'),
         "/": page("/", "Home", HOME_DESCRIPTION, home(), structured_profile()),
         "/research/": page("/research/", "Research", research_intro, case_page("research", "Research", research_intro, {"bile-duct-oct": poster(), "edge-imaging": dataset_figure()})),
         "/engineering/": page("/engineering/", "Engineering", engineering_intro, case_page(
