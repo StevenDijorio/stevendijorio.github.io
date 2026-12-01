@@ -193,6 +193,14 @@ def poster():
     </figure>'''
 
 
+def quantization_poster():
+    return '''<figure class="poster quantization-poster-photo">
+      <img src="/assets/quantization-poster-photo.webp" width="1200" height="1682" loading="lazy"
+        alt="Steven Di Jorio wearing a presenter badge beside his biomedical imaging quantization poster.">
+      <figcaption>Steven Di Jorio with his Quantization for Portable Biomedical Imaging poster, University of Oklahoma, 2026. Faculty mentor: Dr. Yaser Mike Banad.</figcaption>
+    </figure>'''
+
+
 def dataset_figure():
     return '''<figure class="poster dataset-figure">
       <img src="/assets/red-blood-cell-segmentation-reference.webp" width="752" height="568" loading="lazy"
@@ -714,7 +722,10 @@ def render():
     engineering_intro = "Circuit design, sensor troubleshooting, and assistive device prototyping."
     rendered = {
         "/": page("/", "Home", HOME_DESCRIPTION, home(), structured_profile()),
-        "/research/": page("/research/", "Research", research_intro, case_page("research", "Research", research_intro, {"bile-duct-oct": poster(), "edge-imaging": dataset_figure()})),
+        "/research/": page("/research/", "Research", research_intro, case_page(
+            "research", "Research", research_intro,
+            {"bile-duct-oct": poster(), "edge-imaging": quantization_poster() + dataset_figure()},
+        )),
         "/engineering/": page("/engineering/", "Engineering", engineering_intro, case_page(
             "engineering", "Engineering projects", engineering_intro,
             {"wearable-sensor": bridge(), "adaptive-toothbrush": strap_revision()},
