@@ -426,6 +426,32 @@
       ]
     },
     {
+      "id": "beyond-energy-per-spike",
+      "type": "Preprints",
+      "title": "Beyond Energy per Spike: Numerical Convergence and Receiver-Aware Benchmarking of 7 nm FinFET Spiking Neurons",
+      "authors": [
+        "Steven Di Jorio",
+        "Abiel Berhanu",
+        "Sarah Sharif",
+        "Yaser Banad"
+      ],
+      "person-author": "Steven Di Jorio",
+      "venue": "University of Oklahoma",
+      "date": "2026-12-04",
+      "details": "December 2026",
+      "status": "Author preprint · Not yet peer reviewed",
+      "links": [
+        {
+          "label": "Read the preprint",
+          "url": "https://stevendijorio.com/Beyond-Energy-per-Spike/"
+        },
+        {
+          "label": "Simulation data and replay scripts",
+          "url": "https://github.com/StevenDijorio/Beyond-Energy-per-Spike"
+        }
+      ]
+    },
+    {
       "id": "end2cancer-abstract",
       "type": "Conference abstracts",
       "title": "Optical Coherence Tomography Detects Biliary Microstructural Alterations for Evaluating Bile Duct Viability in Liver Transplantation",

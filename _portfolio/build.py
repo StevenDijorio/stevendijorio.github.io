@@ -426,7 +426,8 @@ def authors(item):
 
 def citation_links(record):
     if "doi" not in record:
-        return links(record["links"])
+        status = f'<p><strong>{e(record["status"])}</strong></p>' if "status" in record else ""
+        return status + links(record["links"])
     return f'''<p class="citation-doi">DOI <span>{e(record["doi"])}</span></p>
       {link("Read IEEE paper", record["links"][0]["url"], "text-link citation-action")}'''
 
@@ -448,7 +449,7 @@ def publications():
         )
         sections.append(f'<section class="citation-group"><h2>{e(label)}</h2><div>{citations}</div></section>')
     return heading("Scholarship", "Publications & presentations",
-                   "Published proceedings, manuscripts under review, conference abstracts, and research posters.") + '<div class="wrap listing">' + "".join(sections) + "</div>"
+                   "Published proceedings, manuscripts under review, preprints, conference abstracts, and research posters.") + '<div class="wrap listing">' + "".join(sections) + "</div>"
 
 
 def scholarly_schema():
@@ -730,7 +731,7 @@ def render():
             "engineering", "Engineering projects", engineering_intro,
             {"wearable-sensor": bridge(), "adaptive-toothbrush": strap_revision()},
         )),
-        "/publications/": page("/publications/", "Publications & presentations", "Steven Di Jorio’s published IEEE proceedings paper, spoken-action manuscript under review, conference abstracts, and posters.", publications(), scholarly_schema()),
+        "/publications/": page("/publications/", "Publications & presentations", "Steven Di Jorio’s IEEE proceedings paper, spoken-action manuscript under review, FinFET preprint, conference abstracts, and posters.", publications(), scholarly_schema()),
         "/experience/": page("/experience/", "Experience", "Education, clinical and research experience, fellowships, and technical competencies.", experience()),
         "/cv/": page("/cv/", "Research CV", "View or download Steven Di Jorio’s full research CV and engineering résumé.", cv()),
         CV["view"]: page(CV["view"], "Full Research CV", "Read Steven Di Jorio’s complete research CV.",
